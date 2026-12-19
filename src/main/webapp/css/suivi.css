@@ -1,0 +1,19 @@
+* { box-sizing: border-box; }
+body { margin: 0; font-family: system-ui, sans-serif; color: #183044; background: #f3f6fa; }
+main { max-width: 1200px; margin: auto; padding: 24px; }
+nav,.toolbar { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+nav { border-bottom: 1px solid #cbd5e1; padding-bottom: 12px; }
+a { color: #175a91; }
+button,input { font: inherit; padding: 8px 12px; border: 1px solid #9aafc2; border-radius: 6px; }
+button { cursor: pointer; background: #175a91; color: white; }
+.table { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; background: white; }
+th,td { padding: 12px; border-bottom: 1px solid #dce4ec; text-align: left; }
+th { background: #e4edf6; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit,minmax(220px,1fr)); gap: 16px; margin-top: 20px; }
+.card { background: white; border: 1px solid #dce4ec; padding: 16px; border-radius: 10px; }
+.card h2 { font-size: 1rem; margin-top: 0; }
+.valeur { font-size: 1.8rem; font-weight: 650; }
+progress { width: 100%; accent-color: #175a91; }
+#message { color: #754515; min-height: 1.5em; }
+

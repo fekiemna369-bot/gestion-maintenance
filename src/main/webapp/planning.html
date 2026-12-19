@@ -1,0 +1,9 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Planning maintenance</title><link rel="stylesheet" href="css/suivi.css"></head>
+<body><main><nav><a href="planning.html">Planning</a><a href="dashboard.html">Statistiques</a></nav>
+<h1>Planning des interventions</h1>
+<div class="toolbar"><button id="avant">Jour précédent</button><label>Journée <input id="date" type="date"></label><button id="apres">Jour suivant</button></div>
+<p id="message" role="status"></p>
+<div class="table"><table><thead><tr><th>Technicien</th><th>Charge du jour</th><th>Disponibilité</th><th>Demande</th><th>Équipement</th><th>Durée</th><th>Statut</th></tr></thead><tbody id="lignes"></tbody></table></div>
+</main><script src="js/planning.js"></script></body></html>
