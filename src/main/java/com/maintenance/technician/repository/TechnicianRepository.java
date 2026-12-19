@@ -106,6 +106,25 @@ public class TechnicianRepository {
     }
 
 
+    /** Comptes actifs au rôle « technician » qui n'ont pas encore de fiche technicien. */
+    public List<Technician> findCandidates() throws SQLException {
+        String sql = "SELECT u.utilisateur_id, u.prenom, u.nom, u.email FROM UTILISATEURS u "
+                   + "WHERE u.role = 'technician' AND u.actif = TRUE "
+                   + "AND NOT EXISTS (SELECT 1 FROM TECHNICIENS t WHERE t.utilisateur_id = u.utilisateur_id) "
+                   + "ORDER BY u.prenom, u.nom";
+        List<Technician> list = new ArrayList<>();
+        try (Connection c = db.getConnection();
+             PreparedStatement ps = c.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                Technician t = new Technician(0, rs.getInt(1), rs.getString(2), rs.getString(3), null);
+                t.setEmail(rs.getString(4));
+                list.add(t);
+            }
+        }
+        return list;
+    }
+
     public List<Skill> findAllSkills() throws SQLException {
         List<Skill> list = new ArrayList<>();
         try (Connection c = db.getConnection();

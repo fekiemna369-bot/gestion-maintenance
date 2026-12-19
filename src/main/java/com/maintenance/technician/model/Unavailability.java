@@ -7,7 +7,7 @@ public class Unavailability {
 
     private int id;              // indisponibilite_id
     private int technicianId;    // technicien_id
-    private Date date;      // date_indisponible
+    private LocalDate date;      // date_indisponible
     private String reason;       // motif
 
 

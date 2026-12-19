@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>La journée · GMAO</title>
+  <link rel="stylesheet" href="../../css/style.css">
+</head>
+<body>
+  <header class="barre"><div class="barre-contenu">
+    <a class="logo" href="../profil">GMAO<span>.</span></a>
+    <nav class="nav">
+      <a data-page="demandes"     href="demandes.html">Demandes</a>
+      <a data-page="equipements"  href="equipements.html">Équipements</a>
+      <a data-page="techniciens"  href="techniciens.html">Techniciens</a>
+      <a data-page="planning"     href="planning.html">Planning</a>
+      <a data-page="optimisation" href="optimisation.html">Optimisation</a>
+      <a data-page="utilisateurs" href="utilisateurs">Utilisateurs</a>
+    </nav>
+    <a class="deconnexion" href="../../logout">Déconnexion</a>
+  </div></header>
+
+  <main class="page">
+    <div class="surtitre"><a href="techniciens.html">← L'équipe technique</a></div>
+    <div class="entete-page">
+      <div>
+        <h1 id="titre">La journée</h1>
+        <p id="resume">On fait le point…</p>
+      </div>
+      <div class="navigation-jour">
+        <button class="btn btn-secondaire btn-petit" type="button" id="precedent" aria-label="Jour précédent">←</button>
+        <button class="btn btn-secondaire btn-petit" type="button" id="aujourdhui">Aujourd'hui</button>
+        <button class="btn btn-secondaire btn-petit" type="button" id="suivant" aria-label="Jour suivant">→</button>
+        <input id="date" type="date" aria-label="Choisir une date">
+      </div>
+    </div>
+
+    <div id="msg" hidden></div>
+
+    <ul class="liste-lignes" id="liste"><li class="aide">Chargement…</li></ul>
+  </main>
+
+  <script src="../../js/api.js"></script>
+  <script>
+    Ui.navActive('techniciens');
+
+    const champDate = document.getElementById('date');
+    champDate.value = new URLSearchParams(location.search).get('date') || Ui.aujourdhui();
+
+    function titre(date) {
+      const auj = Ui.aujourdhui();
+      if (date === auj) return 'Aujourd\'hui, ' + Ui.jour(date);
+      if (date === Ui.decalerJour(auj, 1)) return 'Demain, ' + Ui.jour(date);
+      if (date === Ui.decalerJour(auj, -1)) return 'Hier, ' + Ui.jour(date);
+      const j = Ui.jour(date);
+      return j.charAt(0).toUpperCase() + j.slice(1);
+    }
+
+    // Ce qu'on dirait de la journée de chacun.
+    function phrase(l) {
+      const charge = Number(l.charge), cap = Number(l.capacite);
+      if (charge === 0) return `Rien de prévu, <b>${Ui.nombre(cap)} h</b> de libre`;
+      if (charge > cap) return `<b>${Ui.nombre(charge - cap)} h de trop</b> : ${Ui.nombre(charge)} h prévues pour ${Ui.nombre(cap)} h`;
+      if (charge === cap) return `Journée pleine, <b>${Ui.nombre(charge)} h</b> prévues`;
+      return `<b>${Ui.nombre(charge)} h</b> prévues, encore <b>${Ui.nombre(cap - charge)} h</b> de libre`;
+    }
+
+    function ligne(l) {
+      const t = l.technicien;
+      const competences = t.competences.map(c => Ui.competence(c.nom)).join(', ') || 'aucune compétence';
+      const qui = `
+        <div class="personne">
+          ${Ui.avatar(t.prenom, t.nom)}
+          <span><strong>${Ui.echapper(t.prenom + ' ' + t.nom)}</strong><small>${Ui.echapper(competences)}</small></span>
+        </div>`;
+      if (!l.disponible) {
+        return `<li class="ligne-carte absente">${qui}
+          <span class="point point-absent">Pas là ce jour-là</span>
+          <a class="lien-discret a-droite" href="indisponibilites.html?id=${t.id}">Voir ses absences</a></li>`;
+      }
+      const jauge = Ui.jauge(l.charge, l.capacite).replace(/<div class="jauge-texte">.*?<\/div>/,
+        `<div class="jauge-texte">${phrase(l)}</div>`);
+      return `<li class="ligne-carte">${qui}${jauge}</li>`;
+    }
+
+    function resumer(charges) {
+      const presents = charges.filter(l => l.disponible);
+      const prevu = presents.reduce((s, l) => s + Number(l.charge), 0);
+      const libre = presents.reduce((s, l) => s + Math.max(0, Number(l.restant)), 0);
+      const trop = presents.filter(l => Number(l.charge) > Number(l.capacite));
+
+      let texte;
+      if (charges.length === 0) texte = 'Personne dans l\'équipe pour l\'instant.';
+      else if (presents.length === 0) texte = 'Personne n\'est disponible ce jour-là.';
+      else {
+        texte = (presents.length === charges.length ? 'Tout le monde est là' : `${presents.length} sur ${charges.length} sont là`)
+          + (prevu === 0 ? ', et rien n\'est encore prévu.'
+                         : `. ${Ui.nombre(prevu)} h d'interventions prévues, il reste ${Ui.nombre(libre)} h de libre.`);
+        if (trop.length) texte += ' Attention, trop d\'heures prévues pour '
+          + trop.map(l => l.technicien.prenom).join(' et ') + '.';
+      }
+      document.getElementById('resume').textContent = texte;
+    }
+
+    async function charger() {
+      const date = champDate.value;
+      history.replaceState(null, '', '?date=' + date);
+      document.getElementById('titre').textContent = titre(date);
+      document.getElementById('aujourdhui').disabled = date === Ui.aujourdhui();
+
+      const charges = await Api.appeler(() => Api.techniciens.charge(date), 'msg');
+      if (!charges || date !== champDate.value) return;   // une réponse plus ancienne arrive après : on l'ignore
+
+      // Les présents d'abord, du plus chargé au moins chargé ; les absents à la fin.
+      charges.sort((a, b) => (b.disponible - a.disponible)
+        || (Number(b.charge) / Number(b.capacite || 1)) - (Number(a.charge) / Number(a.capacite || 1))
+        || a.technicien.prenom.localeCompare(b.technicien.prenom, 'fr'));
+      resumer(charges);
+      document.getElementById('liste').innerHTML = charges.map(ligne).join('')
+        || `<li class="etat-vide"><strong>Personne dans l'équipe pour l'instant.</strong>
+              <a href="technicien-form.html">Ajouter un premier technicien</a></li>`;
+    }
+
+    function aller(date) { champDate.value = date; charger(); }
+
+    champDate.addEventListener('change', () => { if (champDate.value) charger(); });
+    document.getElementById('precedent').addEventListener('click', () => aller(Ui.decalerJour(champDate.value, -1)));
+    document.getElementById('suivant').addEventListener('click', () => aller(Ui.decalerJour(champDate.value, 1)));
+    document.getElementById('aujourdhui').addEventListener('click', () => aller(Ui.aujourdhui()));
+
+    charger();
+  </script>
+</body>
+</html>

@@ -79,6 +79,11 @@ public class TechnicianService {
 
     // ================================================================ 2-3. compétences
 
+    /** Personnes qu'on peut ajouter à l'équipe (compte technicien sans fiche). */
+    public List<Technician> getCandidates() throws SQLException {
+        return repo.findCandidates();
+    }
+
     public List<Skill> getAllSkills() throws SQLException {
         return repo.findAllSkills();
     }
