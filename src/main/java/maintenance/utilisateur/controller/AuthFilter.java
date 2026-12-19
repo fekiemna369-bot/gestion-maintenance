@@ -14,7 +14,7 @@ public class AuthFilter implements Filter {
         HttpServletResponse response = (HttpServletResponse) res;
         HttpSession session = request.getSession(false);
         if (session == null || session.getAttribute("userId") == null) {
-            response.sendRedirect(request.getContextPath() + "/login");
+            response.sendRedirect(response.encodeRedirectURL(request.getContextPath() + "/login"));
             return;
         }
         chain.doFilter(req, res);

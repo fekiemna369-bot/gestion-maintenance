@@ -4,8 +4,9 @@
 <!DOCTYPE html>
 <html>
 <head>
-<meta charset="UTF-8">
-<title>Gestion des utilisateurs</title>
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/style.css">
+    <meta charset="UTF-8">
+    <title>Gestion des utilisateurs</title>
 </head>
 <body>
 <main>
@@ -13,7 +14,7 @@
     <% if (request.getAttribute("error") != null) { %>
         <p role="alert"><%= request.getAttribute("error") %></p>
     <% } %>
-    <form method="post" action="<%= request.getContextPath() %>/app/admin/utilisateurs">
+    <form method="post" action="<%= response.encodeURL(request.getContextPath() + "/app/admin/utilisateurs") %>">
         <label for="nom">Nom</label>
         <input id="nom" name="nom" required>
         <label for="prenom">Prénom</label>

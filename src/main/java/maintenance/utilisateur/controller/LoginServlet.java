@@ -67,7 +67,8 @@ public class LoginServlet extends HttpServlet {
             session.setAttribute("email", user.getEmail());
             session.setAttribute("role", user.getRole());
 
-            response.sendRedirect(request.getContextPath() + "/app/profil");
+            response.sendRedirect(response.encodeRedirectURL(
+                    request.getContextPath() + "/app/profil"));
 
         } catch (SQLException e) {
             throw new ServletException("Erreur d'accès à la base de données", e);

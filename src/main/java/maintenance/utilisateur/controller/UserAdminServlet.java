@@ -56,8 +56,8 @@ public class UserAdminServlet extends HttpServlet {
         try {
             String hash = BCrypt.hashpw(password, BCrypt.gensalt(12));
             userDAO.create(nom, prenom, email, hash, role);
-            response.sendRedirect(
-                    request.getContextPath() + "/app/admin/utilisateurs?created=1");
+            response.sendRedirect(response.encodeRedirectURL(
+                    request.getContextPath() + "/app/admin/utilisateurs?created=1"));
         } catch (SQLException e) {
             if ("23000".equals(e.getSQLState())) {
                 request.setAttribute("error", "Cet email est déjà utilisé.");
