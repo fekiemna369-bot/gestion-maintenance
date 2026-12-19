@@ -1,3 +1,4 @@
+const apiBase=new URL('../api/',document.currentScript.src);
 const message=document.querySelector('#message');
 const indicateurs=document.querySelector('#indicateurs');
 const graphiques=document.querySelector('#graphiques');
@@ -23,7 +24,7 @@ function repartition(t,items) {
 async function charger() {
   message.textContent='Chargement…';
   try {
-    const r=await fetch('api/statistiques');
+    const r=await fetch(new URL('statistiques',apiBase));
     if (!r.ok) throw new Error(r.status===401 || r.status===403 ? 'Accès responsable requis.' : 'Statistiques indisponibles.');
     const d=await r.json(); indicateurs.replaceChildren(); graphiques.replaceChildren();
     valeur('Demandes',d.total); valeur('En attente',d.enAttente);
@@ -43,7 +44,7 @@ charger();
 async function chargeDuJour() {
   const d=new Date();
   const date=[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
-  const r=await fetch('api/planning?date='+date);
+  const r=await fetch(new URL('planning?date='+date,apiBase));
   if (!r.ok) return;
   const lignes=await r.json(), techniciens=new Map();
   for (const e of lignes) techniciens.set(e.technicienId,[e.technicien+(e.indisponible ? ' (indisponible)' : ''),e.chargeHeures]);

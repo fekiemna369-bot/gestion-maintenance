@@ -1,0 +1,55 @@
+/* GMAO — conventions visuelles du module techniciens */
+@import url("https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Source+Sans+3:wght@400;600;700&display=swap");
+:root {
+  --orange:#ec753e; --peche:#f5ac84; --brun:#782e0b; --sauge:#7a9a92; --ciel:#acd4d4; --encre:#34352c;
+  --fond:#f2f6f5; --surface:#fff; --surface-2:#e6efee; --bordure:#d3dfdd; --texte:#34352c; --texte-doux:#5f665f;
+  --primaire:#ec753e; --primaire-fort:#782e0b; --sur-primaire:#2b1a10; --secondaire:#7a9a92; --accent-clair:#acd4d4;
+  --focus:#ec753e; --ok-fond:#d9ecec; --ok-texte:#2f5b55; --alerte-fond:#fde4d6; --alerte-texte:#782e0b;
+  --ombre:0 1px 2px rgba(52,53,44,.06),0 4px 14px rgba(52,53,44,.06);
+  --rayon:10px; --rayon-petit:6px;
+  --police-titre:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;
+  --police-texte:"Source Sans 3","Segoe UI",system-ui,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark) {
+  :root {
+    --fond:#23241d; --surface:#2e2f27; --surface-2:#383a31; --bordure:#4a4c42; --texte:#ecebe4; --texte-doux:#b4b6ab;
+    --primaire:#ef8653; --primaire-fort:#f5ac84; --sur-primaire:#23170f; --secondaire:#8fb0a8; --accent-clair:#3c5654;
+    --ok-fond:#2f4644; --ok-texte:#bfe1e0; --alerte-fond:#4a3022; --alerte-texte:#f5c3a5; color-scheme:dark;
+  }
+}
+*,*::before,*::after { box-sizing:border-box; }
+body { margin:0; background:var(--fond); color:var(--texte); font-family:var(--police-texte); font-size:16px; line-height:1.5; }
+h1,h2,h3 { font-family:var(--police-titre); line-height:1.2; margin:0 0 .5em; text-wrap:balance; }
+h1 { font-size:1.9rem; } h2 { font-size:1.35rem; } a { color:var(--primaire-fort); }
+:focus-visible { outline:3px solid var(--focus); outline-offset:2px; }
+.barre { background:var(--encre); color:#f2f6f5; padding-inline:16px; }
+.barre-contenu { max-width:1100px; margin:0 auto; display:flex; align-items:center; gap:1.5rem; flex-wrap:wrap; min-height:60px; }
+.logo { font-family:var(--police-titre); font-weight:700; font-size:1.15rem; color:#fff; text-decoration:none; }
+.logo span { color:var(--orange); }
+.nav { display:flex; gap:.25rem; flex-wrap:wrap; flex:1; }
+.nav a { color:#d7e3e1; text-decoration:none; padding:.4rem .75rem; border-radius:var(--rayon-petit); font-weight:600; font-size:.95rem; }
+.nav a:hover { background:rgba(172,212,212,.14); color:#fff; }
+.nav a.actif { background:var(--orange); color:var(--sur-primaire); }
+.barre .deconnexion { color:var(--peche); font-weight:600; text-decoration:none; }
+.page { max-width:1100px; margin:0 auto; padding:2rem 16px 3rem; display:grid; gap:1.5rem; }
+.entete-page { display:flex; justify-content:space-between; align-items:flex-end; gap:1rem; flex-wrap:wrap; }
+.entete-page p { margin:0; color:var(--texte-doux); }
+.surtitre { font-size:.78rem; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--secondaire); }
+.panneau { background:var(--surface); border:1px solid var(--bordure); border-radius:var(--rayon); box-shadow:var(--ombre); padding:1.25rem; }
+.grille { display:grid; gap:1rem; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); }
+.btn { font:inherit; font-weight:700; border:1px solid transparent; border-radius:var(--rayon-petit); padding:.55rem 1.1rem; cursor:pointer; background:var(--primaire); color:var(--sur-primaire); display:inline-flex; align-items:center; }
+.btn:hover { background:var(--brun); color:#fff; }
+.btn-secondaire { background:transparent; color:var(--texte); border-color:var(--secondaire); }
+.btn-secondaire:hover { background:var(--surface-2); color:var(--texte); }
+.btn-petit { padding:.35rem .75rem; font-size:.9rem; }
+input { font:inherit; color:var(--texte); background:var(--surface); border:1px solid var(--bordure); border-radius:var(--rayon-petit); padding:.55rem .7rem; }
+.aide { font-size:.85rem; color:var(--texte-doux); }
+.navigation-jour { display:flex; gap:.4rem; align-items:center; flex-wrap:wrap; }
+.liste-lignes { display:grid; gap:.6rem; margin:0; padding:0; list-style:none; }
+.ligne-carte { background:var(--surface); border:1px solid var(--bordure); border-radius:12px; padding:.85rem 1rem; display:flex; gap:1rem; flex-wrap:wrap; align-items:center; }
+@media (max-width:720px) {
+  .barre-contenu { gap:.5rem 1rem; padding-block:.6rem; }
+  .barre .deconnexion { margin-left:auto; } .nav { order:3; flex-basis:100%; }
+}
+
