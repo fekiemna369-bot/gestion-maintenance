@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Équipements · GMAO</title><link rel="stylesheet" href="../../css/style.css"><link rel="stylesheet" href="../../css/suivi.css"></head>
+<body><header class="barre"><div class="barre-contenu">
+<a class="logo" href="../profil">GMAO<span>.</span></a><nav class="nav">
+<a href="demandes.html">Demandes</a>
+<a href="equipements.html" class="actif" aria-current="page">Équipements</a>
+<a href="techniciens.html">Techniciens</a>
+<a href="planning.html">Planning</a>
+<a href="dashboard.html">Statistiques</a>
+<a href="optimisation.html">Optimisation</a>
+<a href="utilisateurs">Utilisateurs</a><a href="journal.html">Journal</a></nav>
+<form method="post" action="../../logout"><button class="deconnexion" type="submit">Déconnexion</button></form>
+</div></header>
+<main class="page"><div class="entete-page"><div><div class="surtitre">Gestion de maintenance</div>
+<h1>Équipements</h1><p>Gérez le parc d’équipements.</p></div></div><p id="message" role="status" class="aide"></p>
+
+<section class="panneau"><h2>Ajouter ou modifier</h2><form id="equipement-form" class="formulaire">
+<input type="hidden" id="eid"><div class="champs"><div class="champ"><label for="designation">Désignation</label><input id="designation" required></div>
+<div class="champ"><label for="lieu">Lieu</label><input id="lieu" required></div></div>
+<div class="ligne"><button class="btn">Enregistrer</button><button type="button" id="annuler" class="btn btn-secondaire">Effacer</button></div></form></section>
+<section><h2>Parc</h2><div id="liste" class="grille"></div></section>
+</main><script src="../../js/gmao.js"></script><script src="../../js/equipements.js"></script></body></html>
+

@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Demandes · GMAO</title><link rel="stylesheet" href="../../css/style.css"><link rel="stylesheet" href="../../css/suivi.css"></head>
+<body><header class="barre"><div class="barre-contenu">
+<a class="logo" href="../profil">GMAO<span>.</span></a><nav class="nav">
+<a href="../../demandes.html" class="actif" aria-current="page">Demandes</a>
+<a href="equipements.html">Équipements</a>
+<a href="techniciens.html">Techniciens</a>
+<a href="planning.html">Planning</a>
+<a href="dashboard.html">Statistiques</a>
+<a href="optimisation.html">Optimisation</a>
+<a href="utilisateurs">Utilisateurs</a><a href="journal.html">Journal</a></nav>
+<form method="post" action="../../logout"><button class="deconnexion" type="submit">Déconnexion</button></form>
+</div></header>
+<main class="page"><div class="entete-page"><div><div class="surtitre">Gestion de maintenance</div>
+<h1>Demandes</h1><p>Déclaration et suivi des interventions.</p></div></div><p id="message" role="status" class="aide"></p>
+
+<section class="panneau" id="creation" hidden><h2>Déclarer une panne</h2>
+<form id="nouvelle" class="formulaire"><div class="champs">
+<div class="champ"><label for="equipement">Équipement</label><select id="equipement" name="equipementId" required></select></div>
+<div class="champ"><label for="competence">Catégorie</label><select id="competence" name="competenceId" required></select></div>
+<div class="champ"><label for="priorite">Priorité</label><select id="priorite" name="priorite">
+<option value="normal">Normale</option><option value="low">Basse</option><option value="high">Haute</option><option value="critical">Critique</option></select></div>
+<div class="champ"><label for="duree">Durée estimée (h)</label><input id="duree" name="dureeEstimeeHeures" type="number" min="1" max="8" step=".25" required value="1"></div>
+<div class="champ"><label for="signalement">Date de signalement</label><input id="signalement" name="dateSignalement" type="datetime-local" required></div>
+</div><div class="champ"><label for="description">Description</label><textarea id="description" name="description" required></textarea></div>
+<div><button class="btn">Créer la demande</button></div></form></section>
+<section><h2>Liste des demandes</h2><div id="liste" class="grille"></div></section>
+</main><script src="../../js/gmao.js"></script><script src="../../js/demandes.js"></script></body></html>
+

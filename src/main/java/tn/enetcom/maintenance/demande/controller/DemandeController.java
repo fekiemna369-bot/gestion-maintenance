@@ -1,230 +1,155 @@
 package tn.enetcom.maintenance.demande.controller;
 
-import tn.enetcom.maintenance.common.AuthGuard;
-import tn.enetcom.maintenance.common.JsonUtil;
+import com.google.gson.*;
+import jakarta.servlet.annotation.WebServlet;
+import jakarta.servlet.http.*;
+import tn.enetcom.maintenance.common.Database;
 import tn.enetcom.maintenance.demande.dao.DemandeDAOImpl;
-import tn.enetcom.maintenance.demande.exception.*;
 import tn.enetcom.maintenance.demande.model.Demande;
 import tn.enetcom.maintenance.demande.service.DemandeService;
-
-import jakarta.servlet.http.*;
-import java.io.BufferedReader;
+import tn.enetcom.maintenance.planning.service.WorkflowService;
+import tn.enetcom.maintenance.equipement.dao.EquipementDAOImpl;
+import tn.enetcom.maintenance.equipement.service.EquipementService;
 import java.io.IOException;
-import java.time.LocalDateTime;
-import java.util.List;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
+import java.sql.*;
+import java.time.*;
+import java.util.*;
 
-/**
- * Routes exposées (mappings dans web.xml) :
- *
- *  GET    /demandes                    → liste (filtrée selon rôle)
- *  GET    /demandes/{id}               → détail
- *  POST   /demandes                    → création
- *  POST   /demandes/{id}/demarrer      → ASSIGNED → IN_PROGRESS
- *  POST   /demandes/{id}/terminer      → IN_PROGRESS → COMPLETED (compte rendu requis)
- *  POST   /demandes/{id}/annuler       → annulation selon rôle et statut
- */
+@WebServlet("/api/demandes/*")
 public class DemandeController extends HttpServlet {
+    private final DemandeService demandes=new DemandeService(new DemandeDAOImpl());
+    private final WorkflowService workflow=new WorkflowService();
 
-    private final DemandeService service = new DemandeService(new DemandeDAOImpl());
-
-    private static final Pattern DETAIL_PATTERN =
-        Pattern.compile("^/(\\d+)$");
-    private static final Pattern ACTION_PATTERN =
-        Pattern.compile("^/(\\d+)/(demarrer|terminer|annuler|assigner)$");
-
-    // ================================================================
-    //  GET
-    // ================================================================
-
-    @Override
-    protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws IOException {
+    private record Session(int id,String role) {}
+    private Session session(HttpServletRequest req) {
+        HttpSession s=req.getSession(false);
+        if (s==null || !(s.getAttribute("userId") instanceof Number id)) return null;
+        return new Session(id.intValue(),String.valueOf(s.getAttribute("role")).toUpperCase(Locale.ROOT));
+    }
+    private boolean manager(Session s) { return s.role().equals("MAINTENANCE_MANAGER"); }
+    private boolean requester(Session s) { return s.role().equals("REQUESTER"); }
+    private boolean technician(Session s) { return s.role().equals("TECHNICIAN"); }
+    private boolean affectee(int demande,int utilisateur) throws SQLException {
+        try (Connection c=Database.getConnection(); PreparedStatement p=c.prepareStatement("""
+            SELECT 1 FROM AFFECTATIONS a JOIN TECHNICIENS t ON t.technicien_id=a.technicien_id
+            WHERE a.demande_id=? AND t.utilisateur_id=? AND a.statut='validated'
+            """)) {
+            p.setInt(1,demande); p.setInt(2,utilisateur);
+            try (ResultSet r=p.executeQuery()) { return r.next(); }
+        }
+    }
+    private boolean visible(Session s,Demande d) throws SQLException {
+        return manager(s) || requester(s) && d.getDemandeurId()==s.id()
+            || technician(s) && affectee(d.getId(),s.id());
+    }
+    private void json(HttpServletResponse resp,Object value) throws IOException {
         resp.setContentType("application/json;charset=UTF-8");
-
-        String role = (String) sessionAttr(req, "role");
-        if (role == null) { resp.sendError(401, "Session requise."); return; }
-
-        String path = req.getPathInfo();
-
+        resp.getWriter().write(new Gson().toJson(value));
+    }
+    private JsonObject corps(HttpServletRequest req) throws IOException {
+        JsonElement e=JsonParser.parseReader(req.getReader());
+        if (!e.isJsonObject()) throw new IllegalArgumentException("Objet JSON attendu.");
+        return e.getAsJsonObject();
+    }
+    private String texte(JsonObject b,String key) {
+        if (!b.has(key) || b.get(key).isJsonNull()) throw new IllegalArgumentException("Champ manquant : "+key);
+        return b.get(key).getAsString();
+    }
+    private int entier(JsonObject b,String key) { return Integer.parseInt(texte(b,key)); }
+    private double nombre(JsonObject b,String key) { return Double.parseDouble(texte(b,key)); }
+    private int id(String path) {
+        if (path==null || !path.matches("/[0-9]+(?:/[a-z]+)?")) throw new IllegalArgumentException("Route inconnue.");
+        return Integer.parseInt(path.split("/")[1]);
+    }
+    private void erreur(HttpServletResponse resp,Exception ex) throws IOException {
+        if (ex instanceof tn.enetcom.maintenance.demande.exception.DemandeNotFoundException) resp.setStatus(404);
+        else if (ex instanceof IllegalStateException || ex instanceof tn.enetcom.maintenance.demande.exception.TransitionInterditeException) resp.setStatus(409);
+        else if (ex instanceof SQLException) { resp.setStatus(500); getServletContext().log("Opération demande impossible",ex); }
+        else resp.setStatus(400);
+        json(resp,Map.of("message",ex instanceof SQLException ? "Opération indisponible." : String.valueOf(ex.getMessage())));
+    }
+    @Override protected void doGet(HttpServletRequest req,HttpServletResponse resp) throws IOException {
+        Session s=session(req); if (s==null) { resp.sendError(401); return; }
         try {
-            // GET /demandes  →  liste filtrée selon rôle
-            if (path == null || "/".equals(path)) {
-                List<Demande> liste;
-                if ("DEMANDEUR".equals(role)) {
-                    Integer demandeurId = (Integer) sessionAttr(req, "utilisateurId");
-                    if (demandeurId == null) { resp.sendError(401); return; }
-                    liste = service.listerParDemandeur(demandeurId);
-                } else {
-                    liste = service.listerToutes();
-                }
-                resp.getWriter().write(JsonUtil.demandesToJson(liste));
+            String path=req.getPathInfo();
+            if ("/equipements".equals(path)) {
+                resp.setContentType("application/json;charset=UTF-8");
+                resp.getWriter().write(tn.enetcom.maintenance.common.JsonUtil.equipementsToJson(
+                    new EquipementService(new EquipementDAOImpl()).listerParLieu(null)));
                 return;
             }
-
-            // GET /demandes/{id}
-            Matcher m = DETAIL_PATTERN.matcher(path);
-            if (m.matches()) {
-                Demande d = service.get(Integer.parseInt(m.group(1)));
-                resp.getWriter().write(JsonUtil.demandeToJson(d));
-                return;
+            if (path==null || path.equals("/")) {
+                List<Demande> result=new ArrayList<>();
+                for (Demande d:demandes.listerToutes()) if (visible(s,d)) result.add(d);
+                resp.setContentType("application/json;charset=UTF-8");
+                resp.getWriter().write(tn.enetcom.maintenance.common.JsonUtil.demandesToJson(result));
+            } else {
+                Demande d=demandes.get(id(path));
+                if (!visible(s,d)) { resp.sendError(403); return; }
+                resp.setContentType("application/json;charset=UTF-8");
+                resp.getWriter().write(tn.enetcom.maintenance.common.JsonUtil.demandeToJson(d));
             }
-
-            resp.sendError(404);
-
-        } catch (DemandeNotFoundException ex) {
-            resp.sendError(404, ex.getMessage());
-        } catch (Exception ex) {
-            resp.sendError(500, ex.getMessage());
-        }
+        } catch (Exception ex) { erreur(resp,ex); }
     }
-
-    // ================================================================
-    //  POST
-    // ================================================================
-
-    @Override
-    protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws IOException {
-        resp.setContentType("application/json;charset=UTF-8");
-
-        String role = (String) sessionAttr(req, "role");
-        if (role == null) { resp.sendError(401, "Session requise."); return; }
-
-        String path = req.getPathInfo() == null ? "/" : req.getPathInfo();
-
+    @Override protected void doPost(HttpServletRequest req,HttpServletResponse resp) throws IOException {
+        Session s=session(req); if (s==null) { resp.sendError(401); return; }
         try {
-            // POST /demandes  →  création
-            if ("/".equals(path)) {
-                if (!"DEMANDEUR".equals(role)) {
-                    resp.sendError(403, "Seul un demandeur peut créer une demande.");
-                    return;
-                }
-                Integer demandeurId = (Integer) sessionAttr(req, "utilisateurId");
-                if (demandeurId == null) { resp.sendError(401); return; }
-
-                String body = lireCorps(req);
-                int equipementId = extraireInt(body, "equipementId");
-                int competenceId = extraireInt(body, "competenceId");
-                String description = extraireString(body, "description");
-                Demande.Priorite priorite = Demande.Priorite.valueOf(
-                    extraireString(body, "priorite").toUpperCase());
-                double duree = extraireDouble(body, "dureeEstimeeHeures");
-                LocalDateTime dateSignalement = LocalDateTime.parse(
-                    extraireString(body, "dateSignalement"));
-
-                Demande d = service.creer(demandeurId, equipementId, competenceId,
-                                          description, priorite, duree, dateSignalement);
-                resp.setStatus(201);
-                resp.getWriter().write(JsonUtil.demandeToJson(d));
-                return;
+            String path=req.getPathInfo();
+            if (path==null || path.equals("/")) {
+                if (!requester(s)) { resp.sendError(403); return; }
+                JsonObject b=corps(req);
+                int id=workflow.creer(s.id(),entier(b,"equipementId"),entier(b,"competenceId"),
+                    texte(b,"description"),texte(b,"priorite"),nombre(b,"dureeEstimeeHeures"),
+                    LocalDateTime.parse(texte(b,"dateSignalement")));
+                resp.setStatus(201); json(resp,Map.of("id",id)); return;
             }
-
-            // POST /demandes/{id}/{action}
-            Matcher m = ACTION_PATTERN.matcher(path);
-            if (m.matches()) {
-                int id = Integer.parseInt(m.group(1));
-                String action = m.group(2);
-
-                switch (action) {
-                    case "assigner" -> {
-                        Demande d = service.assignerDev(id);
-                        resp.getWriter().write(JsonUtil.demandeToJson(d));
-                    }
-                    case "demarrer" -> {
-                        // Seul le technicien affecté peut démarrer (règle complète
-                        // viendra avec la table AFFECTATIONS, ici on reste simple)
-                        Demande d = service.demarrer(id);
-                        resp.getWriter().write(JsonUtil.demandeToJson(d));
-                    }
-                    case "terminer" -> {
-                        String body = lireCorps(req);
-                        String cause = extraireString(body, "causePanne");
-                        String actionRealisee = extraireString(body, "actionRealisee");
-                        double dureeReelle = extraireDouble(body, "dureeReelleHeures");
-                        LocalDateTime dateFin = LocalDateTime.parse(extraireString(body, "dateFin"));
-                        Demande d = service.terminer(id, cause, actionRealisee, dureeReelle, dateFin);
-                        resp.getWriter().write(JsonUtil.demandeToJson(d));
-                    }
-                    case "annuler" -> {
-                        Demande d = service.annuler(id, role);
-                        resp.getWriter().write(JsonUtil.demandeToJson(d));
-                    }
+            int id=id(path);
+            String[] parts=path.split("/");
+            if (parts.length!=3) { resp.sendError(404); return; }
+            Demande d=demandes.get(id);
+            if (!visible(s,d)) { resp.sendError(403); return; }
+            switch (parts[2]) {
+                case "assigner" -> {
+                    if (!manager(s)) { resp.sendError(403); return; }
+                    JsonObject b=corps(req);
+                    int a=workflow.affecter(s.id(),id,entier(b,"technicienId"),LocalDate.parse(texte(b,"date")));
+                    json(resp,Map.of("affectationId",a));
                 }
-                return;
+                case "demarrer" -> {
+                    if (!technician(s)) { resp.sendError(403); return; }
+                    JsonObject b=corps(req);
+                    LocalDateTime debut=b.has("dateDebut") ? LocalDateTime.parse(texte(b,"dateDebut")) : LocalDateTime.now();
+                    workflow.demarrer(s.id(),id,debut); json(resp,Map.of("ok",true));
+                }
+                case "terminer" -> {
+                    if (!technician(s)) { resp.sendError(403); return; }
+                    JsonObject b=corps(req);
+                    workflow.terminer(s.id(),id,texte(b,"causePanne"),texte(b,"actionRealisee"),
+                        nombre(b,"dureeReelleHeures"),LocalDateTime.parse(texte(b,"dateFin")));
+                    json(resp,Map.of("ok",true));
+                }
+                case "annuler" -> {
+                    if (!manager(s) && !(requester(s) && d.getStatut()!=Demande.Statut.IN_PROGRESS)) { resp.sendError(403); return; }
+                    workflow.annuler(s.id(),id); json(resp,Map.of("ok",true));
+                }
+                default -> resp.sendError(404);
             }
-
-            resp.sendError(404);
-
-        } catch (ValidationException ex) {
-            resp.sendError(400, ex.getMessage());
-        } catch (CompteRenduManquantException ex) {
-            resp.sendError(400, ex.getMessage());
-        } catch (TransitionInterditeException ex) {
-            resp.sendError(409, ex.getMessage());
-        } catch (DemandeNotFoundException ex) {
-            resp.sendError(404, ex.getMessage());
-        } catch (IllegalArgumentException ex) {
-            resp.sendError(400, "Champ invalide : " + ex.getMessage());
-        } catch (Exception ex) {
-            resp.sendError(500, ex.getMessage());
-        }
+        } catch (Exception ex) { erreur(resp,ex); }
     }
-
-        // ================================================================
-    //  UTILITAIRES
-    // ================================================================
-
-    private Object sessionAttr(HttpServletRequest req, String name) {
-        HttpSession s = req.getSession(false);
-        return s == null ? null : s.getAttribute(name);
-    }
-
-    private String lireCorps(HttpServletRequest req) throws IOException {
-        StringBuilder sb = new StringBuilder();
-        try (BufferedReader br = req.getReader()) {
-            String l;
-            while ((l = br.readLine()) != null) sb.append(l);
-        }
-        return sb.toString();
-    }
-
-    /** Cherche la valeur associée à une clé JSON (string ou nombre). */
-    private String extraireValeur(String json, String cle) {
-        if (json == null) return null;
-        String token = "\"" + cle + "\"";
-        int i = json.indexOf(token);
-        if (i < 0) return null;
-        int c = json.indexOf(':', i + token.length());
-        if (c < 0) return null;
-        int p = c + 1;
-        while (p < json.length() && Character.isWhitespace(json.charAt(p))) p++;
-        if (p >= json.length()) return null;
-
-        // Si la valeur est une chaîne, elle commence par ".
-        if (json.charAt(p) == '"') {
-            int q2 = json.indexOf('"', p + 1);
-            if (q2 < 0) return null;
-            return json.substring(p + 1, q2);
-        }
-        // Sinon, c'est un nombre : on lit jusqu'à , ou }
-        int fin = p;
-        while (fin < json.length() && ",}\n\r\t ".indexOf(json.charAt(fin)) < 0) fin++;
-        return json.substring(p, fin).trim();
-    }
-
-    private String extraireString(String json, String cle) {
-        return extraireValeur(json, cle);
-    }
-
-    private int extraireInt(String json, String cle) {
-        String v = extraireValeur(json, cle);
-        if (v == null) throw new IllegalArgumentException(cle + " manquant");
-        return Integer.parseInt(v.trim());
-    }
-
-    private double extraireDouble(String json, String cle) {
-        String v = extraireValeur(json, cle);
-        if (v == null) throw new IllegalArgumentException(cle + " manquant");
-        return Double.parseDouble(v.trim());
+    @Override protected void doPut(HttpServletRequest req,HttpServletResponse resp) throws IOException {
+        Session s=session(req); if (s==null) { resp.sendError(401); return; }
+        try {
+            int id=id(req.getPathInfo()); Demande d=demandes.get(id);
+            if (!visible(s,d) || (!manager(s) && !requester(s))) { resp.sendError(403); return; }
+            if (d.getStatut()!=Demande.Statut.OPEN) throw new IllegalStateException("Seule une demande ouverte peut être modifiée.");
+            JsonObject b=corps(req);
+            workflow.modifierDemande(s.id(),id,
+                b.has("equipementId") ? entier(b,"equipementId") : d.getEquipementId(),
+                b.has("competenceId") ? entier(b,"competenceId") : d.getCompetenceId(),
+                b.has("description") ? texte(b,"description") : d.getDescription(),
+                b.has("priorite") ? texte(b,"priorite") : d.getPriorite().name(),
+                b.has("dureeEstimeeHeures") ? nombre(b,"dureeEstimeeHeures") : d.getDureeEstimeeHeures());
+            json(resp,Map.of("ok",true));
+        } catch (Exception ex) { erreur(resp,ex); }
     }
 }

@@ -58,17 +58,8 @@ public class TechnicianController extends HttpServlet {
 
     @Override
     public void init() throws ServletException {
-        // Paramètres de connexion lus dans web.xml (<context-param>), avec des valeurs par défaut.
-        ServletContext ctx = getServletContext();
-        String url = param(ctx, "db.url", "jdbc:mysql://localhost:3306/gestion_maintenance");
-        String user = param(ctx, "db.user", "root");
-        String password = param(ctx, "db.password", "");
-        try {
-            Class.forName("com.mysql.cj.jdbc.Driver");
-        } catch (ClassNotFoundException e) {
-            throw new ServletException("Driver MySQL introuvable : ajoutez mysql-connector-j dans WEB-INF/lib", e);
-        }
-        TechnicianRepository repo = new TechnicianRepository(() -> DriverManager.getConnection(url, user, password));
+        TechnicianRepository repo = new TechnicianRepository(
+                tn.enetcom.maintenance.common.Database::getConnection);
         service = new TechnicianService(repo);
     }
 

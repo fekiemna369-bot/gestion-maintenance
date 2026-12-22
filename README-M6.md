@@ -13,7 +13,7 @@ Module Java 21, Jakarta Servlet 6, JDBC et MySQL 8. Organisation model / dao / s
 
 ## Exécution
 
-Installer Java 21 et Maven. Importer gestion_maintenance.sql dans MySQL 8. Configurer les variables MAINTENANCE_DB_URL, MAINTENANCE_DB_USER et MAINTENANCE_DB_PASSWORD. Par défaut, la base est gestion_maintenance sur localhost avec root et un mot de passe vide.
+Installer Java 21 et Maven. Importer gestion_maintenance.sql dans MySQL 8. Configurer les variables DB_URL, DB_USER et DB_PASSWORD dans l’environnement de Tomcat. Par défaut, la base est gestion_maintenance sur localhost avec root et un mot de passe vide.
 
 Pour les mails, configurer MAINTENANCE_SMTP_HOST et MAINTENANCE_SMTP_FROM. Les variables MAINTENANCE_SMTP_PORT (587 par défaut), MAINTENANCE_SMTP_STARTTLS (true par défaut), MAINTENANCE_SMTP_USER et MAINTENANCE_SMTP_PASSWORD sont facultatives.
 
@@ -37,5 +37,5 @@ Le schéma actuel stocke la catégorie comme compétence de la demande. Les stat
 
 Après les scénarios précédents, consulter les 16 et 23 novembre 2026. Le 16, Samir doit avoir 6 h, Hela 8 h et Walid 0 h. Le 23, Hela est indisponible. Le tableau de bord doit afficher 9 demandes, dont 4 ouvertes, 3 assignées, 1 en cours et 1 terminée. Le délai moyen doit être de 7 jours et le respect des délais de 100 %. Le serveur de fichiers doit compter 3 demandes.
 
-L'intégration des hooks de notification et l'exécution sur une base commune restent à valider avec M1, M4 et M5.
+Les événements M4 et M5 utilisent les hooks dans WorkflowService. La validation sur MySQL et Tomcat reste nécessaire.
 

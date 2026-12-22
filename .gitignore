@@ -1,5 +1,6 @@
 # Maven and Java
 target/
+local-tools/
 *.class
 *.jar
 *.war

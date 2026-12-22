@@ -10,6 +10,18 @@
 <body>
 <main>
     <h1>Mon profil</h1>
+    <nav class="ligne">
+      <a class="btn" href="<%= request.getContextPath() %>/demandes.html">Demandes</a>
+      <% if ("MAINTENANCE_MANAGER".equalsIgnoreCase(String.valueOf(session.getAttribute("role")))) { %>
+      <a class="btn btn-secondaire" href="<%= request.getContextPath() %>/app/admin/equipements.html">Équipements</a>
+      <a class="btn btn-secondaire" href="<%= request.getContextPath() %>/app/admin/techniciens.html">Techniciens</a>
+      <a class="btn btn-secondaire" href="<%= request.getContextPath() %>/app/admin/optimisation.html">Optimisation</a>
+      <a class="btn btn-secondaire" href="<%= request.getContextPath() %>/app/admin/planning.html">Planning</a>
+      <a class="btn btn-secondaire" href="<%= request.getContextPath() %>/app/admin/dashboard.html">Statistiques</a>
+      <a class="btn btn-secondaire" href="<%= request.getContextPath() %>/app/admin/journal.html">Journal</a>
+      <a class="btn btn-secondaire" href="<%= request.getContextPath() %>/app/admin/utilisateurs">Utilisateurs</a>
+      <% } %>
+    </nav>
     <dl>
         <dt>Nom</dt>
         <dd><%= session.getAttribute("nom") %></dd>

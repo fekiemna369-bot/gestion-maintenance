@@ -13,3 +13,11 @@
 .point-absent { background:var(--alerte-fond); color:var(--alerte-texte); }
 .taches { flex:1 1 100%; border-top:1px dashed var(--bordure); padding-top:.6rem; display:grid; gap:.4rem; }
 .etat-vide { padding:1.5rem; border:2px dashed var(--bordure); border-radius:12px; color:var(--texte-doux); }
+
+.barre button.deconnexion { background:none; border:0; cursor:pointer; padding:.4rem 0; font:inherit; font-weight:600; }
+.champ textarea { width:100%; min-height:5rem; font:inherit; color:var(--texte); background:var(--surface); border:1px solid var(--bordure); border-radius:var(--rayon-petit); padding:.6rem; }
+.card details { margin-top:.7rem; }
+.card summary { cursor:pointer; color:var(--primaire-fort); font-weight:600; }
+.card .formulaire { margin-top:.75rem; }
+.navigation-jour input { max-width:100%; }
+[hidden] { display:none !important; }
