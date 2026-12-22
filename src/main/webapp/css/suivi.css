@@ -1,0 +1,15 @@
+/* Composants du module planning et statistiques, sur les styles communs GMAO. */
+.navigation-jour input { width:auto; }
+.card { background:var(--surface); border:1px solid var(--bordure); border-radius:var(--rayon); box-shadow:var(--ombre); padding:1.25rem; }
+.card h2 { font-size:1.1rem; }
+.valeur { font-family:var(--police-titre); font-size:2rem; font-weight:700; color:var(--primaire-fort); }
+.card progress, .jauge { display:block; width:100%; height:10px; accent-color:var(--secondaire); }
+.card p { margin:.7rem 0; color:var(--texte-doux); }
+.personne { flex:1 1 180px; }
+.personne strong,.personne small { display:block; }
+.personne small,.detail { color:var(--texte-doux); }
+.charge { flex:1 1 180px; }
+.point { display:inline-block; font-size:.85rem; font-weight:600; border-radius:999px; padding:.2rem .65rem; background:var(--ok-fond); color:var(--ok-texte); }
+.point-absent { background:var(--alerte-fond); color:var(--alerte-texte); }
+.taches { flex:1 1 100%; border-top:1px dashed var(--bordure); padding-top:.6rem; display:grid; gap:.4rem; }
+.etat-vide { padding:1.5rem; border:2px dashed var(--bordure); border-radius:12px; color:var(--texte-doux); }

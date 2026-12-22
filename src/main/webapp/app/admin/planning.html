@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Planning · GMAO</title><link rel="stylesheet" href="../../css/style.css"><link rel="stylesheet" href="../../css/suivi.css"></head>
+<body><header class="barre"><div class="barre-contenu">
+    <a class="logo" href="../profil">GMAO<span>.</span></a>
+    <nav class="nav">
+      <a href="demandes.html">Demandes</a><a href="equipements.html">Équipements</a>
+      <a href="techniciens.html">Techniciens</a><a class="actif" aria-current="page" data-page="planning" href="planning.html">Planning</a>
+      <a data-page="statistiques" href="dashboard.html">Statistiques</a>
+      <a href="optimisation.html">Optimisation</a><a href="utilisateurs">Utilisateurs</a>
+    </nav><a class="deconnexion" href="../../logout">Déconnexion</a>
+  </div></header>
+<main class="page">
+  <div class="entete-page"><div><div class="surtitre">Suivi des interventions</div><h1>Planning</h1>
+    <p>Les interventions et les disponibilités de chaque technicien.</p></div>
+    <div class="navigation-jour">
+      <button class="btn btn-secondaire btn-petit" id="avant" aria-label="Jour précédent">←</button>
+      <button class="btn btn-secondaire btn-petit" id="auj">Aujourd'hui</button>
+      <button class="btn btn-secondaire btn-petit" id="apres" aria-label="Jour suivant">→</button>
+      <input id="date" type="date" aria-label="Choisir une date">
+    </div>
+  </div>
+  <p id="message" class="aide" role="status"></p>
+  <ul id="lignes" class="liste-lignes"></ul>
+</main>
+<script src="../../js/planning.js"></script></body></html>
