@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fiche technicien · GMAO</title>
+  <link rel="stylesheet" href="../../css/style.css">
+</head>
+<body>
+  <header class="barre"><div class="barre-contenu">
+    <a class="logo" href="../profil">GMAO<span>.</span></a>
+    <nav class="nav">
+      <a data-page="demandes"     href="demandes.html">Demandes</a>
+      <a data-page="equipements"  href="equipements.html">Équipements</a>
+      <a data-page="techniciens"  href="techniciens.html">Techniciens</a>
+      <a data-page="planning"     href="planning.html">Planning</a>
+      <a data-page="optimisation" href="optimisation.html">Optimisation</a>
+      <a data-page="utilisateurs" href="utilisateurs">Utilisateurs</a>
+    </nav>
+    <a class="deconnexion" href="../../logout">Déconnexion</a>
+  </div></header>
+
+  <main class="page">
+    <div class="entete-page">
+      <div>
+        <div class="surtitre"><a href="techniciens.html">← L'équipe technique</a></div>
+        <h1 id="titre">Quelqu'un rejoint l'équipe</h1>
+        <p id="sous-titre">Trois questions, et la fiche est prête.</p>
+      </div>
+    </div>
+
+    <div id="msg" hidden></div>
+
+    <form id="formulaire" class="panneau formulaire" novalidate>
+      <section class="etape" id="etape-qui">
+        <h2 class="etape-titre">Qui ?</h2>
+        <div class="choix-grille" id="candidats" role="radiogroup" aria-label="Personne à ajouter">
+          <span class="aide">On cherche les comptes technicien…</span>
+        </div>
+      </section>
+
+      <section class="etape">
+        <h2 class="etape-titre">Combien d'heures par jour ? <small>8 h au maximum</small></h2>
+        <div class="heures">
+          <input id="capacite" name="capacite" type="number" min="0.5" max="8" step="0.5" value="8" required aria-label="Heures par jour">
+          <span>h par jour</span>
+          <div class="puces" id="raccourcis-heures">
+            <button class="puce" type="button" data-heures="4">Mi-temps · 4 h</button>
+            <button class="puce" type="button" data-heures="8">Journée complète · 8 h</button>
+          </div>
+        </div>
+        <span class="aide">C'est le temps qu'on peut lui planifier en interventions chaque jour.</span>
+      </section>
+
+      <section class="etape">
+        <h2 class="etape-titre">Qu'est-ce qu'on peut lui confier ? <small>au moins un domaine</small></h2>
+        <div class="choix-grille" id="competences"><span class="aide">Chargement…</span></div>
+      </section>
+
+      <div class="ligne">
+        <button class="btn" type="submit" id="enregistrer">Ajouter à l'équipe</button>
+        <a class="btn btn-secondaire" href="techniciens.html">Annuler</a>
+      </div>
+    </form>
+  </main>
+
+  <script src="../../js/api.js"></script>
+  <script>
+    Ui.navActive('techniciens');
+
+    const id = new URLSearchParams(location.search).get('id');   // absent = ajout
+    const form = document.getElementById('formulaire');
+
+    // Ce que recouvre chaque compétence, pour que le choix soit parlant.
+    const EXEMPLES = {
+      reseau: 'Câblage, Wi-Fi, switchs, accès internet',
+      materiel: 'PC, imprimantes, écrans, pièces à changer',
+      logiciel: 'Installations, mises à jour, bugs',
+      electrique: 'Prises, tableaux, éclairage',
+      mecanique: 'Machines, moteurs, pièces mobiles'
+    };
+
+    function personne(p) {
+      return `${Ui.avatar(p.prenom, p.nom)}
+        <span><strong>${Ui.echapper(p.prenom + ' ' + p.nom)}</strong><small>${Ui.echapper(p.email || '')}</small></span>`;
+    }
+
+    async function chargerCandidats() {
+      const zone = document.getElementById('candidats');
+      const candidats = await Api.appeler(() => Api.techniciens.candidats(), 'msg');
+      if (!candidats) { zone.innerHTML = ''; return; }
+      if (candidats.length === 0) {
+        zone.innerHTML = `<div class="etat-vide" style="grid-column: 1 / -1">
+          <strong>Tout le monde a déjà sa fiche.</strong>
+          Pour ajouter quelqu'un de nouveau, créez d'abord son compte (rôle « technicien ») dans
+          <a href="utilisateurs">Utilisateurs</a>.</div>`;
+        document.getElementById('enregistrer').disabled = true;
+        return;
+      }
+      zone.innerHTML = candidats.map(c => `
+        <label class="choix">
+          <input type="radio" name="utilisateurId" value="${c.utilisateurId}">
+          ${personne(c)}
+        </label>`).join('');
+      if (candidats.length === 1) zone.querySelector('input').checked = true;
+    }
+
+    async function init() {
+      const competences = await Api.appeler(() => Api.techniciens.competences(), 'msg');
+      if (!competences) return;
+      document.getElementById('competences').innerHTML = competences.map(c => `
+        <label class="choix">
+          <input type="checkbox" name="competences" value="${c.id}">
+          <span><strong>${Ui.echapper(Ui.competence(c.nom))}</strong>
+            <small>${Ui.echapper(EXEMPLES[c.nom.toLowerCase()] || '')}</small></span>
+        </label>`).join('');
+
+      if (!id) return chargerCandidats();
+
+      // Mode modification : la personne est déjà connue, on pré-remplit le reste.
+      const t = await Api.appeler(() => Api.techniciens.un(id), 'msg');
+      if (!t) return;
+      document.title = t.prenom + ' ' + t.nom + ' · GMAO';
+      document.getElementById('titre').textContent = 'La fiche de ' + t.prenom;
+      document.getElementById('sous-titre').textContent = 'Changez ses heures ou ce qu\'on peut lui confier.';
+      const qui = document.getElementById('etape-qui');
+      qui.innerHTML = `<div class="personne">${personne(t)}</div>`;
+      document.getElementById('enregistrer').textContent = 'Enregistrer';
+      form.capacite.value = t.capacite;
+      const ids = t.competences.map(c => String(c.id));
+      form.querySelectorAll('input[name="competences"]').forEach(c => { c.checked = ids.includes(c.value); });
+      marquerRaccourci();
+    }
+
+    function competencesCochees() {
+      return [...form.querySelectorAll('input[name="competences"]:checked')].map(c => c.value);
+    }
+
+    function marquerRaccourci() {
+      document.querySelectorAll('#raccourcis-heures .puce').forEach(p =>
+        p.setAttribute('aria-pressed', String(Number(p.dataset.heures) === Number(form.capacite.value))));
+    }
+    document.getElementById('raccourcis-heures').addEventListener('click', (e) => {
+      const p = e.target.closest('[data-heures]');
+      if (!p) return;
+      form.capacite.value = p.dataset.heures;
+      marquerRaccourci();
+    });
+    form.capacite.addEventListener('input', marquerRaccourci);
+    marquerRaccourci();
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      // Vérifications rapides dans le navigateur ; le serveur revérifie tout.
+      const choisi = form.querySelector('input[name="utilisateurId"]:checked');
+      const capacite = Number(form.capacite.value);
+      if (!id && !choisi) {
+        return Ui.message('msg', 'erreur', 'Choisissez la personne à ajouter.');
+      }
+      if (!(capacite > 0 && capacite <= 8)) {
+        return Ui.message('msg', 'erreur', 'Le nombre d\'heures doit être entre 0,5 et 8.');
+      }
+      if (competencesCochees().length === 0) {
+        return Ui.message('msg', 'erreur', 'Cochez au moins un domaine.');
+      }
+
+      const bouton = document.getElementById('enregistrer');
+      bouton.disabled = true;
+      const donnees = { capacite: form.capacite.value, competences: competencesCochees() };
+      const r = id
+        ? await Api.appeler(() => Api.techniciens.modifier(id, donnees), 'msg')
+        : await Api.appeler(() => Api.techniciens.ajouter({ ...donnees, utilisateurId: choisi.value }), 'msg');
+      bouton.disabled = false;
+      if (!r) return;
+
+      if (id) {
+        Ui.message('msg', 'succes', 'C\'est enregistré pour ' + r.prenom + ' ' + r.nom + '.');
+      } else {
+        form.reset();
+        form.capacite.value = 8;
+        marquerRaccourci();
+        await chargerCandidats();   // la personne ajoutée disparaît de la liste
+        Ui.message('msg', 'succes', r.prenom + ' ' + r.nom + ' fait maintenant partie de l\'équipe. '
+          + 'Retrouvez sa fiche dans l\'équipe technique.');
+      }
+      window.scrollTo({ top: 0 });
+    });
+
+    init();
+  </script>
+</body>
+</html>

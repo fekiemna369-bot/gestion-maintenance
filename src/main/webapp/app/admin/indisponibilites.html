@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Absences · GMAO</title>
+  <link rel="stylesheet" href="../../css/style.css">
+</head>
+<body>
+  <header class="barre"><div class="barre-contenu">
+    <a class="logo" href="../profil">GMAO<span>.</span></a>
+    <nav class="nav">
+      <a data-page="demandes"     href="demandes.html">Demandes</a>
+      <a data-page="equipements"  href="equipements.html">Équipements</a>
+      <a data-page="techniciens"  href="techniciens.html">Techniciens</a>
+      <a data-page="planning"     href="planning.html">Planning</a>
+      <a data-page="optimisation" href="optimisation.html">Optimisation</a>
+      <a data-page="utilisateurs" href="utilisateurs">Utilisateurs</a>
+    </nav>
+    <a class="deconnexion" href="../../logout">Déconnexion</a>
+  </div></header>
+
+  <main class="page">
+    <div class="surtitre"><a href="techniciens.html">← L'équipe technique</a></div>
+    <div class="entete-page">
+      <div class="personne" id="qui">
+        <div>
+          <h1 id="titre">Les absences</h1>
+          <p>Les jours où quelqu'un est absent, on ne lui propose aucune intervention.</p>
+        </div>
+      </div>
+      <div class="champ">
+        <label for="technicien">Voir quelqu'un d'autre</label>
+        <select id="technicien"></select>
+      </div>
+    </div>
+
+    <div id="msg" hidden></div>
+
+    <form id="formulaire" class="panneau formulaire" novalidate>
+      <h2 class="etape-titre" id="titre-formulaire">Prévenir d'une absence</h2>
+      <div class="champs">
+        <div class="champ">
+          <label for="du">À partir du</label>
+          <input id="du" name="du" type="date" required>
+        </div>
+        <div class="champ">
+          <label for="au">Jusqu'au <span class="aide">(vide = un seul jour)</span></label>
+          <input id="au" name="au" type="date">
+        </div>
+        <div class="champ">
+          <label for="motif">Pourquoi ?</label>
+          <input id="motif" name="motif" type="text" maxlength="255" placeholder="Congé, formation…" required>
+          <div class="puces" id="motifs">
+            <button class="puce" type="button">Congé</button>
+            <button class="puce" type="button">Formation</button>
+            <button class="puce" type="button">Maladie</button>
+            <button class="puce" type="button">Rendez-vous</button>
+          </div>
+        </div>
+      </div>
+      <div class="ligne">
+        <button class="btn" type="submit" id="declarer">Enregistrer l'absence</button>
+        <span class="aide" id="resume-periode"></span>
+      </div>
+    </form>
+
+    <section class="formulaire">
+      <div class="entete-page" style="margin-bottom: 0">
+        <h2 class="etape-titre" id="titre-liste">Ses prochaines absences</h2>
+        <div class="cases"><label><input type="checkbox" id="passees"> Montrer aussi les passées</label></div>
+      </div>
+      <ul class="liste-lignes" id="liste"><li class="aide">Chargement…</li></ul>
+    </section>
+  </main>
+
+  <script src="../../js/api.js"></script>
+  <script>
+    Ui.navActive('techniciens');
+
+    const select = document.getElementById('technicien');
+    const form = document.getElementById('formulaire');
+    let techniciens = [];
+    form.du.value = Ui.aujourdhui();
+
+    const majuscule = s => s.charAt(0).toUpperCase() + s.slice(1);
+    const choisi = () => techniciens.find(t => String(t.id) === select.value);
+
+    // Jours qui se suivent avec le même motif = une seule période (« du lundi au mercredi »).
+    function regrouper(liste) {
+      const periodes = [];
+      liste.slice().sort((a, b) => a.date.localeCompare(b.date)).forEach(i => {
+        const p = periodes[periodes.length - 1];
+        if (p && p.motif === (i.motif || '') && Ui.decalerJour(p.fin, 1) === i.date) {
+          p.fin = i.date; p.ids.push(i.id);
+        } else {
+          periodes.push({ debut: i.date, fin: i.date, motif: i.motif || '', ids: [i.id] });
+        }
+      });
+      return periodes;
+    }
+
+    function quand(p) {
+      const auj = Ui.aujourdhui();
+      let precision = '';
+      if (p.debut <= auj && auj <= p.fin) precision = p.debut === p.fin ? 'aujourd\'hui' : 'en cours';
+      else if (p.debut === Ui.decalerJour(auj, 1)) precision = 'demain';
+      else if (p.fin < auj) precision = 'passé';
+      const n = p.ids.length;
+      if (n > 1) precision = n + ' jours' + (precision ? ' · ' + precision : '');
+
+      const texte = p.debut === p.fin
+        ? majuscule(Ui.jour(p.debut))
+        : 'Du ' + Ui.jour(p.debut) + ' au ' + Ui.jour(p.fin);
+      return `<div class="quand">${texte}${precision ? `<small>${precision}</small>` : ''}</div>`;
+    }
+
+    async function chargerListe() {
+      const t = choisi();
+      const passees = document.getElementById('passees').checked;
+      document.getElementById('titre-liste').textContent = passees ? 'Toutes ses absences' : 'Ses prochaines absences';
+      const liste = await Api.appeler(() => Api.techniciens.indisponibilites(select.value, passees ? null : Ui.aujourdhui(), null));
+      const zone = document.getElementById('liste');
+      if (!liste) { zone.innerHTML = '<li class="aide">Impossible de charger les absences.</li>'; return; }
+
+      const periodes = regrouper(liste);
+      zone.innerHTML = periodes.map((p, n) => `
+        <li class="ligne-carte">
+          ${quand(p)}
+          ${p.motif ? `<span class="etiquette">${Ui.echapper(p.motif)}</span>` : ''}
+          <button class="lien-discret a-droite" type="button" data-periode="${n}">Annuler l'absence</button>
+        </li>`).join('')
+        || `<li class="etat-vide"><strong>Aucune absence prévue.</strong>
+              ${Ui.echapper(t.prenom)} est là tous les jours pour l'instant.</li>`;
+      zone.periodes = periodes;
+    }
+
+    function afficherPersonne() {
+      const t = choisi();
+      document.title = 'Absences de ' + t.prenom + ' · GMAO';
+      document.getElementById('titre').textContent = 'Les absences de ' + t.prenom;
+      const qui = document.getElementById('qui');
+      qui.querySelector('.avatar')?.remove();
+      qui.insertAdjacentHTML('afterbegin', Ui.avatar(t.prenom, t.nom));
+    }
+
+    function resumerPeriode() {
+      const du = form.du.value, au = form.au.value;
+      let texte = '';
+      if (du && (!au || au === du)) texte = majuscule(Ui.jour(du)) + ', une journée.';
+      else if (du && au > du) {
+        const jours = Math.round((new Date(au) - new Date(du)) / 86400000) + 1;
+        texte = jours + ' jours, du ' + Ui.jour(du) + ' au ' + Ui.jour(au) + '.';
+      }
+      document.getElementById('resume-periode').textContent = texte;
+    }
+
+    async function init() {
+      techniciens = await Api.appeler(() => Api.techniciens.liste(), 'msg');
+      if (!techniciens) return;
+      if (techniciens.length === 0) {
+        Ui.message('msg', 'alerte', 'Personne dans l\'équipe pour l\'instant.');
+        form.hidden = true;
+        return;
+      }
+      techniciens.sort((a, b) => (a.prenom + ' ' + a.nom).localeCompare(b.prenom + ' ' + b.nom, 'fr'));
+      select.innerHTML = techniciens.map(t =>
+        `<option value="${t.id}">${Ui.echapper(t.prenom + ' ' + t.nom)}</option>`).join('');
+      const demande = new URLSearchParams(location.search).get('id');
+      if (demande && techniciens.some(t => String(t.id) === demande)) select.value = demande;
+      afficherPersonne();
+      resumerPeriode();
+      chargerListe();
+    }
+
+    select.addEventListener('change', () => {
+      history.replaceState(null, '', '?id=' + select.value);
+      Ui.message('msg', 'succes', '');
+      afficherPersonne();
+      chargerListe();
+    });
+    document.getElementById('passees').addEventListener('change', chargerListe);
+    form.du.addEventListener('change', resumerPeriode);
+    form.au.addEventListener('change', resumerPeriode);
+    document.getElementById('motifs').addEventListener('click', (e) => {
+      const p = e.target.closest('.puce');
+      if (p) { form.motif.value = p.textContent; form.motif.focus(); }
+    });
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!form.du.value) return Ui.message('msg', 'erreur', 'Choisissez le premier jour d\'absence.');
+      if (form.au.value && form.au.value < form.du.value) {
+        return Ui.message('msg', 'erreur', 'Le dernier jour doit venir après le premier.');
+      }
+      if (!form.motif.value.trim()) return Ui.message('msg', 'erreur', 'Dites pourquoi (congé, formation…).');
+
+      const t = choisi();
+      const bouton = document.getElementById('declarer');
+      bouton.disabled = true;
+      const r = await Api.appeler(() => Api.techniciens.declarerIndisponibilite(select.value, {
+        du: form.du.value, au: form.au.value || null, motif: form.motif.value.trim()
+      }), 'msg');
+      bouton.disabled = false;
+      if (!r) return;
+
+      form.au.value = '';
+      form.motif.value = '';
+      resumerPeriode();
+      await chargerListe();
+
+      // Le serveur prévient si des interventions étaient déjà prévues ces jours-là.
+      if (r.avertissement) {
+        Ui.message('msg', 'alerte', `C'est noté, mais ${t.prenom} avait déjà des interventions prévues : `
+          + r.joursAvecInterventions.map(Ui.jour).join(', ') + '. Pensez à les confier à quelqu\'un d\'autre.');
+      } else {
+        Ui.message('msg', 'succes', `C'est noté : on ne proposera rien à ${t.prenom} ces jours-là.`);
+      }
+    });
+
+    document.getElementById('liste').addEventListener('click', async (e) => {
+      const bouton = e.target.closest('[data-periode]');
+      if (!bouton) return;
+      const zone = document.getElementById('liste');
+      const p = zone.periodes[bouton.dataset.periode];
+      const question = p.ids.length > 1
+        ? `Annuler ces ${p.ids.length} jours d'absence ?`
+        : 'Annuler cette absence ?';
+      if (!confirm(question)) return;
+
+      bouton.disabled = true;
+      for (const idIndispo of p.ids) {
+        const r = await Api.appeler(() => Api.techniciens.supprimerIndisponibilite(idIndispo), 'msg');
+        if (!r) { await chargerListe(); return; }
+      }
+      await chargerListe();
+      Ui.message('msg', 'succes', 'Absence annulée.');
+    });
+
+    init();
+  </script>
+</body>
+</html>

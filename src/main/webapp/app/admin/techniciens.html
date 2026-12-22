@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>L'équipe technique · GMAO</title>
+  <link rel="stylesheet" href="../../css/style.css">
+</head>
+<body>
+  <header class="barre"><div class="barre-contenu">
+    <a class="logo" href="../profil">GMAO<span>.</span></a>
+    <nav class="nav">
+      <a data-page="demandes"     href="demandes.html">Demandes</a>
+      <a data-page="equipements"  href="equipements.html">Équipements</a>
+      <a data-page="techniciens"  href="techniciens.html">Techniciens</a>
+      <a data-page="planning"     href="planning.html">Planning</a>
+      <a data-page="optimisation" href="optimisation.html">Optimisation</a>
+      <a data-page="utilisateurs" href="utilisateurs">Utilisateurs</a>
+    </nav>
+    <a class="deconnexion" href="../../logout">Déconnexion</a>
+  </div></header>
+
+  <main class="page">
+    <div class="entete-page">
+      <div>
+        <h1>L'équipe technique</h1>
+        <p id="resume-equipe">On regarde qui est là aujourd'hui…</p>
+      </div>
+      <div class="ligne">
+        <a class="btn btn-secondaire" href="charge.html">Voir la journée</a>
+        <a class="btn" href="technicien-form.html">Ajouter quelqu'un</a>
+      </div>
+    </div>
+
+    <div id="msg" hidden></div>
+
+    <div class="ligne" style="justify-content: space-between">
+      <div class="puces" id="filtres" role="group" aria-label="Filtrer par compétence">
+        <button class="puce" type="button" data-competence="" aria-pressed="true">Tout le monde</button>
+      </div>
+      <input id="recherche" type="search" placeholder="Chercher un nom…" aria-label="Chercher un technicien" style="max-width: 260px">
+    </div>
+
+    <div class="fiches" id="fiches">
+      <p class="aide">Chargement de l'équipe…</p>
+    </div>
+  </main>
+
+  <script src="../../js/api.js"></script>
+  <script>
+    Ui.navActive('techniciens');
+
+    let techniciens = [];
+    let journee = {};          // id du technicien -> sa charge d'aujourd'hui
+    let filtre = '';
+
+    // Une phrase sur la journée du technicien, comme on le dirait à voix haute.
+    function sonAujourdhui(t) {
+      const j = journee[t.id];
+      if (!j) return '';
+      if (!j.disponible) return '<span class="point point-absent">Pas là aujourd\'hui</span>';
+
+      const charge = Number(j.charge), cap = Number(j.capacite);
+      let phrase;
+      if (charge === 0) phrase = `Rien de prévu, <b>${Ui.nombre(cap)} h</b> de libre`;
+      else if (charge > cap) phrase = `<b>${Ui.nombre(charge)} h</b> prévues pour ${Ui.nombre(cap)} h possibles, c'est trop`;
+      else if (charge === cap) phrase = `Journée pleine : <b>${Ui.nombre(charge)} h</b> prévues`;
+      else phrase = `<b>${Ui.nombre(charge)} h</b> prévues, encore <b>${Ui.nombre(cap - charge)} h</b> de libre`;
+
+      const point = charge >= cap
+        ? '<span class="point point-plein">Bien occupé</span>'
+        : '<span class="point point-ok">Disponible</span>';
+      const barre = Ui.jauge(charge, cap).replace(/<div class="jauge-texte">.*?<\/div>/, '');
+      return point + '<span>' + phrase + '</span>' + barre;
+    }
+
+    function fiche(t) {
+      const competences = t.competences
+        .map(c => `<span class="etiquette">${Ui.echapper(Ui.competence(c.nom))}</span>`).join('')
+        || '<span class="aide">Pas encore de compétence</span>';
+      return `
+        <article class="fiche">
+          <div class="fiche-haut">
+            ${Ui.avatar(t.prenom, t.nom)}
+            <div>
+              <h2 class="fiche-nom">${Ui.echapper(t.prenom + ' ' + t.nom)}</h2>
+              <div class="fiche-email">${Ui.echapper(t.email)} · ${Ui.nombre(t.capacite)} h par jour</div>
+            </div>
+          </div>
+          <div class="puces">${competences}</div>
+          <div class="fiche-journee">${sonAujourdhui(t)}</div>
+          <div class="fiche-bas">
+            <a class="btn btn-petit btn-secondaire" href="indisponibilites.html?id=${t.id}">Absences</a>
+            <a class="btn btn-petit btn-secondaire" href="technicien-form.html?id=${t.id}">Modifier</a>
+            <button class="lien-discret" type="button" data-supprimer="${t.id}">Retirer de l'équipe</button>
+          </div>
+        </article>`;
+    }
+
+    function afficher() {
+      const texte = document.getElementById('recherche').value.trim().toLowerCase();
+      const liste = techniciens.filter(t =>
+        (!filtre || t.competences.some(c => String(c.id) === filtre))
+        && (!texte || (t.prenom + ' ' + t.nom).toLowerCase().includes(texte)));
+
+      const zone = document.getElementById('fiches');
+      if (techniciens.length === 0) {
+        zone.innerHTML = `<div class="etat-vide"><strong>Personne dans l'équipe pour l'instant.</strong>
+          Commencez par <a href="technicien-form.html">ajouter un premier technicien</a>.</div>`;
+      } else if (liste.length === 0) {
+        zone.innerHTML = `<div class="etat-vide"><strong>Personne ne correspond.</strong>
+          Essayez une autre compétence ou un autre nom.</div>`;
+      } else {
+        zone.innerHTML = liste.map(fiche).join('');
+      }
+    }
+
+    function resumer() {
+      const total = techniciens.length;
+      const connu = Object.keys(journee).length > 0;
+      const presents = techniciens.filter(t => journee[t.id] && journee[t.id].disponible).length;
+      let phrase;
+      if (total === 0) phrase = "L'équipe est vide pour le moment.";
+      else if (!connu) phrase = total === 1 ? "Une seule personne dans l'équipe." : `${total} techniciens dans l'équipe.`;
+      else if (presents === total) phrase = total === 1
+        ? "Une seule personne dans l'équipe, et elle est là aujourd'hui."
+        : `${total} techniciens dans l'équipe, tout le monde est là aujourd'hui.`;
+      else if (presents === 0) phrase = `${total} techniciens dans l'équipe, mais personne n'est disponible aujourd'hui.`;
+      else phrase = `${total} techniciens dans l'équipe, dont ${presents} disponible${presents > 1 ? 's' : ''} aujourd'hui.`;
+      document.getElementById('resume-equipe').textContent = phrase;
+    }
+
+    async function charger() {
+      const [liste, charges] = await Promise.all([
+        Api.appeler(() => Api.techniciens.liste(), 'msg'),
+        Api.appeler(() => Api.techniciens.charge(Ui.aujourdhui()))   // facultatif : la page marche sans
+      ]);
+      if (!liste) return;
+      techniciens = liste.sort((a, b) => (a.prenom + ' ' + a.nom).localeCompare(b.prenom + ' ' + b.nom, 'fr'));
+      journee = {};
+      (charges || []).forEach(j => { journee[j.technicien.id] = j; });
+      resumer();
+      afficher();
+    }
+
+    async function chargerCompetences() {
+      const competences = await Api.appeler(() => Api.techniciens.competences());
+      if (!competences) return;
+      document.getElementById('filtres').insertAdjacentHTML('beforeend', competences.map(c =>
+        `<button class="puce" type="button" data-competence="${c.id}" aria-pressed="false">${Ui.echapper(Ui.competence(c.nom))}</button>`
+      ).join(''));
+    }
+
+    document.getElementById('filtres').addEventListener('click', (e) => {
+      const puce = e.target.closest('[data-competence]');
+      if (!puce) return;
+      filtre = puce.dataset.competence;
+      document.querySelectorAll('#filtres .puce').forEach(p => p.setAttribute('aria-pressed', String(p === puce)));
+      afficher();
+    });
+    document.getElementById('recherche').addEventListener('input', afficher);
+
+    document.getElementById('fiches').addEventListener('click', async (e) => {
+      const bouton = e.target.closest('[data-supprimer]');
+      if (!bouton) return;
+      const t = techniciens.find(x => String(x.id) === bouton.dataset.supprimer);
+      if (!confirm(`Retirer ${t.prenom} ${t.nom} de l'équipe technique ?\nSon compte utilisateur sera conservé.`)) return;
+
+      bouton.disabled = true;
+      const r = await Api.appeler(() => Api.techniciens.supprimer(t.id), 'msg');
+      if (r) {
+        await charger();
+        Ui.message('msg', 'succes', `${t.prenom} ${t.nom} ne fait plus partie de l'équipe.`);
+      } else {
+        bouton.disabled = false;
+      }
+    });
+
+    chargerCompetences();
+    charger();
+  </script>
+</body>
+</html>

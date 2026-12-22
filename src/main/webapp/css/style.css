@@ -146,6 +146,11 @@ code, .mono { font-family: var(--police-code); font-size: .88em; }
 .nav a:hover { background: rgba(172, 212, 212, .14); color: #fff; }
 .nav a.actif { background: var(--orange); color: var(--sur-primaire); }
 .barre .deconnexion { color: var(--peche); font-weight: 600; text-decoration: none; }
+@media (max-width: 720px) {
+  .barre-contenu { gap: .5rem 1rem; padding-block: .6rem; }
+  .barre .deconnexion { margin-left: auto; }
+  .nav { order: 3; flex-basis: 100%; }
+}
 
 .page {
   max-width: 1100px;
@@ -183,7 +188,7 @@ code, .mono { font-family: var(--police-code); font-size: .88em; }
 /* ------------------------------------------------------------ formulaires */
 .formulaire { display: grid; gap: 1rem; }
 .champs { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
-.champ { display: grid; gap: .3rem; }
+.champ { display: grid; gap: .3rem; align-content: start; }
 .champ label, .champ .label {
   font-size: .85rem;
   font-weight: 700;
@@ -281,6 +286,142 @@ td.actions { white-space: nowrap; text-align: right; }
 .jauge.pleine .jauge-barre > span { background: var(--orange); }
 .jauge.depassee .jauge-barre > span { background: var(--brun); }
 .jauge-texte { font-size: .8rem; color: var(--texte-doux); font-variant-numeric: tabular-nums; }
+
+/* ------------------------------------------------------------ personnes (avatar, fiches) */
+.avatar {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 44px; height: 44px;
+  border-radius: 50%;
+  font-family: var(--police-titre);
+  font-weight: 700;
+  font-size: 1rem;
+  letter-spacing: .02em;
+}
+.avatar-petit { width: 32px; height: 32px; font-size: .8rem; }
+.avatar-0 { background: #fbd9c6; color: #782e0b; }
+.avatar-1 { background: #cfe5e5; color: #2f5b55; }
+.avatar-2 { background: #f5ac84; color: #4a1c06; }
+.avatar-3 { background: #dbe6e2; color: #34352c; }
+.avatar-4 { background: #ec753e; color: #2b1a10; }
+
+.personne { display: flex; gap: .75rem; align-items: center; }
+.personne strong { display: block; line-height: 1.25; }
+.personne small { color: var(--texte-doux); }
+
+.fiches { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); }
+.fiche {
+  background: var(--surface);
+  border: 1px solid var(--bordure);
+  border-radius: 14px;
+  padding: 1.1rem 1.2rem 1rem;
+  display: grid;
+  gap: .85rem;
+  align-content: start;
+}
+.fiche-haut { display: flex; gap: .85rem; align-items: flex-start; }
+.fiche-nom { font-family: var(--police-titre); font-size: 1.1rem; font-weight: 700; margin: 0; }
+.fiche-email { color: var(--texte-doux); font-size: .9rem; word-break: break-all; }
+.fiche-journee { font-size: .92rem; color: var(--texte-doux); display: grid; gap: .35rem; }
+.fiche-journee b { color: var(--texte); }
+.fiche-bas {
+  display: flex; gap: .5rem; flex-wrap: wrap; align-items: center;
+  border-top: 1px dashed var(--bordure);
+  padding-top: .8rem;
+}
+.fiche-bas .lien-discret { margin-left: auto; }
+
+.point { display: inline-flex; align-items: center; gap: .4rem; font-size: .85rem; font-weight: 600; white-space: nowrap; }
+.point::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+.point-ok     { color: var(--ok-texte); }
+.point-plein  { color: var(--orange); }
+.point-absent { color: var(--texte-doux); }
+
+.etiquette {
+  display: inline-block;
+  padding: .15rem .6rem;
+  border-radius: 999px;
+  font-size: .82rem;
+  font-weight: 600;
+  background: var(--surface-2);
+  color: var(--texte);
+}
+
+.puces { display: flex; gap: .4rem; flex-wrap: wrap; }
+.puce {
+  font: inherit; font-size: .9rem; font-weight: 600;
+  padding: .35rem .85rem;
+  border-radius: 999px;
+  border: 1px solid var(--bordure);
+  background: var(--surface);
+  color: var(--texte);
+  cursor: pointer;
+}
+.puce:hover { border-color: var(--secondaire); }
+.puce[aria-pressed="true"] { background: var(--encre); border-color: var(--encre); color: #fff; }
+
+.lien-discret {
+  font: inherit; font-size: .88rem;
+  background: none; border: none; padding: .2rem;
+  color: var(--texte-doux);
+  text-decoration: underline; text-underline-offset: 3px;
+  cursor: pointer;
+}
+.lien-discret:hover { color: var(--erreur-texte); }
+
+.etat-vide {
+  text-align: center;
+  padding: 2.5rem 1rem;
+  border: 2px dashed var(--bordure);
+  border-radius: 14px;
+  color: var(--texte-doux);
+}
+.etat-vide strong { display: block; color: var(--texte); font-size: 1.1rem; margin-bottom: .25rem; }
+
+/* ------------------------------------------------------------ formulaires « humains » (étapes, choix) */
+.etape { display: grid; gap: .7rem; }
+.etape + .etape { border-top: 1px dashed var(--bordure); padding-top: 1.2rem; }
+.etape-titre { font-family: var(--police-titre); font-size: 1.1rem; font-weight: 700; margin: 0; }
+.etape-titre small { font-family: var(--police-texte); font-weight: 400; font-size: .9rem; color: var(--texte-doux); margin-left: .35rem; }
+
+.choix-grille { display: grid; gap: .6rem; grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr)); }
+.choix {
+  display: flex; gap: .75rem; align-items: center;
+  padding: .75rem .9rem;
+  border: 1.5px solid var(--bordure);
+  border-radius: 12px;
+  background: var(--surface);
+  cursor: pointer;
+}
+.choix:hover { border-color: var(--secondaire); }
+.choix:has(input:checked) { border-color: var(--orange); background: color-mix(in srgb, var(--peche) 22%, var(--surface)); }
+.choix:has(input:focus-visible) { outline: 2px solid var(--focus); outline-offset: 2px; }
+.choix input { margin: 0; }
+.choix strong { display: block; line-height: 1.25; }
+.choix small { color: var(--texte-doux); font-size: .85rem; overflow-wrap: anywhere; }
+
+.heures { display: flex; gap: .6rem; align-items: center; flex-wrap: wrap; }
+.heures input { width: 6.5rem; }
+
+/* une ligne par personne ou par période (charge, absences) */
+.liste-lignes { display: grid; gap: .6rem; margin: 0; padding: 0; list-style: none; }
+.ligne-carte {
+  display: flex; gap: 1rem; align-items: center; flex-wrap: wrap;
+  background: var(--surface);
+  border: 1px solid var(--bordure);
+  border-radius: 12px;
+  padding: .85rem 1rem;
+}
+.ligne-carte > .personne { flex: 1 1 220px; min-width: 0; }
+.ligne-carte .jauge { flex: 1 1 200px; }
+.ligne-carte.absente { background: transparent; border-style: dashed; color: var(--texte-doux); }
+.ligne-carte .a-droite { margin-left: auto; }
+.quand { font-weight: 700; }
+.quand small { display: block; font-weight: 400; color: var(--texte-doux); }
+
+.navigation-jour { display: flex; gap: .4rem; align-items: center; flex-wrap: wrap; }
+.navigation-jour input { width: auto; }
 
 @media (prefers-reduced-motion: no-preference) {
   .btn, .nav a, input, select, textarea { transition: background-color .15s, border-color .15s, box-shadow .15s; }
