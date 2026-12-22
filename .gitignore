@@ -1,6 +1,32 @@
+# Maven and Java
+target/
+*.class
+*.jar
+*.war
+*.nar
+*.ear
+*.ctxt
+.mtj.tmp/
+
+# IDEs
+.idea/
+*.iml
 .classpath
 .project
 .settings/
-target/
+.vscode/
+
+# Logs and archives
+*.log
+*.zip
+*.tar.gz
+*.rar
+hs_err_pid*
+replay_pid*
+
+# Local configuration and OS files
 .env
-.vscode/settings.json
+cookies.txt
+Thumbs.db
+.DS_Store
+cible
