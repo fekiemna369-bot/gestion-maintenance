@@ -1,7 +1,7 @@
 (() => {
   const {el,api,today,now,msg,button,run,options}=Gmao;
   const liste=document.querySelector('#liste'), form=document.querySelector('#nouvelle');
-  let role='', techs=[], equipements=[], competences=[];
+  let role='', techs=[], equipements=[], competences=[], demandes=[];
   const statuts={OPEN:'Ouverte',ASSIGNED:'Assignée',IN_PROGRESS:'En cours',COMPLETED:'Terminée',CANCELLED:'Annulée'};
   const priorites={LOW:'Basse',NORMAL:'Normale',HIGH:'Haute',CRITICAL:'Critique'};
   const nom=(arr,id,prop)=>arr.find(x=>Number(x.id)===Number(id))?.[prop] || '#'+id;
@@ -16,9 +16,9 @@
   }
   async function action(id,nomAction,body={}) { await api('api/demandes/'+id+'/'+nomAction,'POST',body); await charger(); }
   function carte(d) {
-    const c=el('article','card'); c.append(el('h2','','Demande #'+d.id),
+    const c=el('article','card demande-carte'); c.append(el('h2','','Demande #'+d.id),
       el('p','',nom(equipements,d.equipementId,'designation')+' · '+nom(competences,d.competenceId,'nom')),
-      el('p','',d.description),el('span','point',statuts[d.statut]||d.statut),
+      el('p','',d.description),el('span','point '+(d.statut==='OPEN'?'statut-ouvert':['ASSIGNED','IN_PROGRESS'].includes(d.statut)?'statut-actif':'statut-fini'),statuts[d.statut]||d.statut),
       el('p','detail',(priorites[d.priorite]||d.priorite)+' · '+d.dureeEstimeeHeures+' h · '+String(d.dateSignalement).slice(0,10)));
     const actions=el('div','ligne'); c.append(actions);
     if(role==='REQUESTER' && d.statut==='OPEN') {
@@ -63,9 +63,22 @@
       actions.append(button('Annuler',()=>action(d.id,'annuler')));
     return c;
   }
+  const recherche=document.querySelector('#recherche-demandes');
+  const statut=document.querySelector('#statut-demandes');
+  const compte=document.querySelector('#compte-demandes');
+  const normaliser=s=>String(s??'').toLocaleLowerCase('fr').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+  function afficher() {
+    const terme=normaliser(recherche.value.trim());
+    const visibles=demandes.filter(d=>(!statut.value || d.statut===statut.value) &&
+      normaliser([d.id,d.description,nom(equipements,d.equipementId,'designation'),nom(competences,d.competenceId,'nom'),statuts[d.statut]].join(' ')).includes(terme));
+    liste.replaceChildren(...visibles.map(carte));
+    compte.textContent=visibles.length+' sur '+demandes.length+' demande'+(demandes.length===1?'':'s');
+    if(!visibles.length) liste.append(el('p','etat-vide',demandes.length?'Aucune demande ne correspond aux filtres.':'Aucune demande.'));
+  }
+  recherche.addEventListener('input',afficher);
+  statut.addEventListener('change',afficher);
   async function charger() {
-    const rows=await api('api/demandes'); liste.replaceChildren(...rows.map(carte));
-    if(!rows.length) liste.append(el('p','etat-vide','Aucune demande.'));
+    demandes=await api('api/demandes'); afficher();
   }
   async function init() {
     const ctx=await api('api/contexte'); role=ctx.role;

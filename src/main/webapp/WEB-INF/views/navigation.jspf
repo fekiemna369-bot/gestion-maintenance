@@ -1,0 +1,22 @@
+<%@ page pageEncoding="UTF-8" %>
+<%
+    String gmaoContext = request.getContextPath();
+    boolean gmaoResponsable = "MAINTENANCE_MANAGER".equalsIgnoreCase(String.valueOf(session.getAttribute("role")));
+    boolean gmaoUtilisateurs = "utilisateurs".equals(request.getAttribute("gmaoPage"));
+%>
+<header class="barre"><div class="barre-contenu">
+<a class="logo" href="<%= gmaoContext %>/app/profil" aria-label="Gestion de maintenance · Mon profil"><span class="logo-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg></span><span class="logo-name">Gestion de maintenance</span></a>
+<nav class="nav" id="navigation-principale" aria-label="Navigation principale">
+<a href="<%= gmaoContext %>/demandes.html">Demandes</a>
+<% if (gmaoResponsable) { %>
+<a href="<%= gmaoContext %>/app/admin/equipements.html">Équipements</a>
+<a href="<%= gmaoContext %>/app/admin/techniciens.html">Techniciens</a>
+<a href="<%= gmaoContext %>/app/admin/planning.html">Planning</a>
+<a href="<%= gmaoContext %>/app/admin/dashboard.html">Statistiques</a>
+<a href="<%= gmaoContext %>/app/admin/optimisation.html">Optimisation</a>
+<a href="<%= gmaoContext %>/app/admin/utilisateurs" <%= gmaoUtilisateurs ? "class=\"actif\" aria-current=\"page\"" : "" %>>Utilisateurs</a>
+<a href="<%= gmaoContext %>/app/admin/journal.html">Journal</a>
+<% } %>
+</nav>
+<div class="barre-actions"><form method="post" action="<%= gmaoContext %>/logout"><button class="deconnexion" type="submit">Déconnexion</button></form></div>
+</div></header>

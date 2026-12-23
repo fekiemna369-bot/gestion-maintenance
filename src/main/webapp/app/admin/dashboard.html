@@ -1,15 +1,11 @@
 <!doctype html>
 <html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Statistiques · GMAO</title><link rel="stylesheet" href="../../css/style.css"><link rel="stylesheet" href="../../css/suivi.css"></head>
-<body><header class="barre"><div class="barre-contenu">
-    <a class="logo" href="../profil">GMAO<span>.</span></a>
-    <nav class="nav">
-      <a href="demandes.html">Demandes</a><a href="equipements.html">Équipements</a>
-      <a href="techniciens.html">Techniciens</a><a data-page="planning" href="planning.html">Planning</a>
-      <a class="actif" aria-current="page" data-page="statistiques" href="dashboard.html">Statistiques</a>
-      <a href="optimisation.html">Optimisation</a><a href="utilisateurs">Utilisateurs</a><a href="journal.html">Journal</a>
-    </nav><form method="post" action="../../logout"><button class="deconnexion" type="submit">Déconnexion</button></form>
-  </div></header>
+<title>Statistiques · Gestion de maintenance</title><link rel="stylesheet" href="../../css/style.css"><link rel="stylesheet" href="../../css/suivi.css"><script defer src="../../js/interface.js"></script></head>
+<body class="dashboard"><header class="barre"><div class="barre-contenu">
+<a class="logo" href="../profil" aria-label="Gestion de maintenance · Mon profil"><span class="logo-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg></span><span class="logo-name">Gestion de maintenance</span></a>
+<nav class="nav" id="navigation-principale" aria-label="Navigation principale"><a href="../../demandes.html">Demandes</a><a href="equipements.html">Équipements</a><a href="techniciens.html">Techniciens</a><a href="planning.html">Planning</a><a href="dashboard.html" class="actif" aria-current="page">Statistiques</a><a href="optimisation.html">Optimisation</a><a href="utilisateurs">Utilisateurs</a><a href="journal.html">Journal</a></nav>
+<div class="barre-actions"><form method="post" action="../../logout"><button class="deconnexion" type="submit">Déconnexion</button></form></div>
+</div></header>
 <main class="page">
   <div class="entete-page"><div><div class="surtitre">Suivi de maintenance</div><h1>Tableau de bord</h1>
     <p>Les indicateurs de l'activité de maintenance.</p></div>

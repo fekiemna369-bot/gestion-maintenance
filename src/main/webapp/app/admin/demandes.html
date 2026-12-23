@@ -1,16 +1,10 @@
 <!doctype html>
 <html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Demandes · GMAO</title><link rel="stylesheet" href="../../css/style.css"><link rel="stylesheet" href="../../css/suivi.css"></head>
+<title>Demandes · Gestion de maintenance</title><link rel="stylesheet" href="../../css/style.css"><link rel="stylesheet" href="../../css/suivi.css"><script defer src="../../js/interface.js"></script></head>
 <body><header class="barre"><div class="barre-contenu">
-<a class="logo" href="../profil">GMAO<span>.</span></a><nav class="nav">
-<a href="../../demandes.html" class="actif" aria-current="page">Demandes</a>
-<a href="equipements.html">Équipements</a>
-<a href="techniciens.html">Techniciens</a>
-<a href="planning.html">Planning</a>
-<a href="dashboard.html">Statistiques</a>
-<a href="optimisation.html">Optimisation</a>
-<a href="utilisateurs">Utilisateurs</a><a href="journal.html">Journal</a></nav>
-<form method="post" action="../../logout"><button class="deconnexion" type="submit">Déconnexion</button></form>
+<a class="logo" href="../profil" aria-label="Gestion de maintenance · Mon profil"><span class="logo-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg></span><span class="logo-name">Gestion de maintenance</span></a>
+<nav class="nav" id="navigation-principale" aria-label="Navigation principale"><a href="../../demandes.html" class="actif" aria-current="page">Demandes</a><a href="equipements.html">Équipements</a><a href="techniciens.html">Techniciens</a><a href="planning.html">Planning</a><a href="dashboard.html">Statistiques</a><a href="optimisation.html">Optimisation</a><a href="utilisateurs">Utilisateurs</a><a href="journal.html">Journal</a></nav>
+<div class="barre-actions"><form method="post" action="../../logout"><button class="deconnexion" type="submit">Déconnexion</button></form></div>
 </div></header>
 <main class="page"><div class="entete-page"><div><div class="surtitre">Gestion de maintenance</div>
 <h1>Demandes</h1><p>Déclaration et suivi des interventions.</p></div></div><p id="message" role="status" class="aide"></p>
@@ -25,6 +19,11 @@
 <div class="champ"><label for="signalement">Date de signalement</label><input id="signalement" name="dateSignalement" type="datetime-local" required></div>
 </div><div class="champ"><label for="description">Description</label><textarea id="description" name="description" required></textarea></div>
 <div><button class="btn">Créer la demande</button></div></form></section>
-<section><h2>Liste des demandes</h2><div id="liste" class="grille"></div></section>
+<section><h2>Liste des demandes</h2>
+<div class="filtres-demandes">
+<div class="champ"><label for="recherche-demandes">Rechercher</label><input id="recherche-demandes" type="search" placeholder="Numéro, équipement, description…"></div>
+<div class="champ"><label for="statut-demandes">Statut</label><select id="statut-demandes"><option value="">Tous les statuts</option><option value="OPEN">Ouverte</option><option value="ASSIGNED">Assignée</option><option value="IN_PROGRESS">En cours</option><option value="COMPLETED">Terminée</option><option value="CANCELLED">Annulée</option></select></div>
+<div class="compte" id="compte-demandes" role="status"></div>
+</div><div id="liste" class="grille"></div></section>
 </main><script src="../../js/gmao.js"></script><script src="../../js/demandes.js"></script></body></html>
 

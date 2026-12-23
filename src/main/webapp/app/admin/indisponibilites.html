@@ -3,22 +3,15 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Absences · GMAO</title>
+  <title>Absences · Gestion de maintenance</title>
   <link rel="stylesheet" href="../../css/style.css">
-</head>
+<script defer src="../../js/interface.js"></script></head>
 <body>
   <header class="barre"><div class="barre-contenu">
-    <a class="logo" href="../profil">GMAO<span>.</span></a>
-    <nav class="nav">
-      <a data-page="demandes"     href="demandes.html">Demandes</a>
-      <a data-page="equipements"  href="equipements.html">Équipements</a>
-      <a data-page="techniciens"  href="techniciens.html">Techniciens</a>
-      <a data-page="planning"     href="planning.html">Planning</a>
-      <a data-page="optimisation" href="optimisation.html">Optimisation</a>
-      <a data-page="utilisateurs" href="utilisateurs">Utilisateurs</a>
-    </nav>
-    <form method="post" action="../../logout"><button class="deconnexion" type="submit">Déconnexion</button></form>
-  </div></header>
+<a class="logo" href="../profil" aria-label="Gestion de maintenance · Mon profil"><span class="logo-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg></span><span class="logo-name">Gestion de maintenance</span></a>
+<nav class="nav" id="navigation-principale" aria-label="Navigation principale"><a href="../../demandes.html">Demandes</a><a href="equipements.html">Équipements</a><a href="techniciens.html" class="actif" aria-current="page">Techniciens</a><a href="planning.html">Planning</a><a href="dashboard.html">Statistiques</a><a href="optimisation.html">Optimisation</a><a href="utilisateurs">Utilisateurs</a><a href="journal.html">Journal</a></nav>
+<div class="barre-actions"><form method="post" action="../../logout"><button class="deconnexion" type="submit">Déconnexion</button></form></div>
+</div></header>
 
   <main class="page">
     <div class="surtitre"><a href="techniciens.html">← L'équipe technique</a></div>
@@ -137,7 +130,7 @@
 
     function afficherPersonne() {
       const t = choisi();
-      document.title = 'Absences de ' + t.prenom + ' · GMAO';
+      document.title = 'Absences de ' + t.prenom + ' · Gestion de maintenance';
       document.getElementById('titre').textContent = 'Les absences de ' + t.prenom;
       const qui = document.getElementById('qui');
       qui.querySelector('.avatar')?.remove();
