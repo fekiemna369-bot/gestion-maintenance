@@ -6,6 +6,30 @@ import maintenance.config.DBConnection;
 public class UserDAO {
     public record AuthRecord(User user, String passwordHash) {}
 
+    public Optional<String> findRoleByEmail(String email) throws SQLException {
+        String sql = "SELECT role FROM UTILISATEURS WHERE email = ? AND actif = TRUE";
+        try (Connection c = DBConnection.getConnection(); PreparedStatement ps = c.prepareStatement(sql)) {
+            ps.setString(1, email.trim().toLowerCase());
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? Optional.of(rs.getString("role")) : Optional.empty();
+            }
+        }
+    }
+
+    public void updateProfile(long userId, String nom, String prenom, String email) throws SQLException {
+        String sql = "UPDATE UTILISATEURS SET nom = ?, prenom = ?, email = ? "
+                + "WHERE utilisateur_id = ? AND actif = TRUE";
+        try (Connection c = DBConnection.getConnection(); PreparedStatement ps = c.prepareStatement(sql)) {
+            ps.setString(1, nom.trim());
+            ps.setString(2, prenom.trim());
+            ps.setString(3, email.trim().toLowerCase());
+            ps.setLong(4, userId);
+            if (ps.executeUpdate() != 1) {
+                throw new SQLException("Le compte utilisateur n'existe plus ou est désactivé.");
+            }
+        }
+    }
+
     public Optional<AuthRecord> findForLogin(String email) throws SQLException {
         String sql = "SELECT utilisateur_id, nom, prenom, email, mot_de_passe_hash, role, actif " +
                      "FROM UTILISATEURS WHERE email = ? AND actif = TRUE";

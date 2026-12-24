@@ -96,6 +96,70 @@ body {
   line-height: 1.5;
 }
 
+.login-saisie-centree {
+  display: block;
+  width: min(100%, 280px);
+  margin: 0 auto 1rem;
+}
+
+.login-label {
+  display: block;
+  width: min(100%, 280px);
+  margin: .1rem auto .25rem;
+  color: var(--texte-doux);
+  font-size: .85rem;
+  font-weight: 700;
+}
+
+.login-erreur {
+  width: min(100%, 280px);
+  margin: -.6rem auto .9rem;
+  color: var(--orange);
+  text-align: center;
+  font-weight: 600;
+}
+
+.login-role {
+  width: min(100%, 280px);
+  margin: -.65rem auto .8rem;
+  color: var(--texte-doux);
+  text-align: center;
+  font-size: .9rem;
+  font-weight: 600;
+}
+
+.login-bouton-centre {
+  display: block;
+  margin: .5rem auto 0;
+  padding: .55rem 1.25rem;
+  border: 0;
+  border-radius: var(--rayon-petit);
+  background: var(--orange);
+  color: var(--sur-primaire);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.login-bouton-centre:hover {
+  background: var(--primaire);
+}
+
+.profil-panneau { max-width: 680px; }
+.profil-panneau h2 { margin-bottom: 1rem; }
+.profil-informations {
+  display: grid;
+  grid-template-columns: minmax(6rem, .45fr) minmax(0, 1fr);
+  gap: .75rem 1.25rem;
+  margin: 0;
+}
+.profil-informations dt { color: var(--texte-doux); font-weight: 600; }
+.profil-informations dd { margin: 0; overflow-wrap: anywhere; }
+@media (max-width: 520px) {
+  .profil-informations { grid-template-columns: 1fr; gap: .2rem; }
+  .profil-informations dd { margin-bottom: .65rem; }
+}
+
 h1, h2, h3 {
   font-family: var(--police-titre);
   line-height: 1.2;
@@ -146,6 +210,9 @@ code, .mono { font-family: var(--police-code); font-size: .88em; }
 .nav a:hover { background: rgba(172, 212, 212, .14); color: #fff; }
 .nav a.actif { background: var(--orange); color: var(--sur-primaire); }
 .barre .deconnexion { color: var(--peche); font-weight: 600; text-decoration: none; }
+.theme-toggle { flex: none; white-space: nowrap; padding: .4rem .7rem; font-size: .85rem; }
+.barre .theme-toggle { color: #d7e3e1; border-color: var(--sauge); }
+.barre .theme-toggle:hover { background: rgba(172, 212, 212, .14); color: #fff; }
 @media (max-width: 720px) {
   .barre-contenu { gap: .5rem 1rem; padding-block: .6rem; }
   .barre .deconnexion { margin-left: auto; }

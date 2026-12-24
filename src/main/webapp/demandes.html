@@ -1,16 +1,16 @@
 <!doctype html>
 <html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Demandes · GMAO</title><link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="css/suivi.css"></head>
+<title>Demandes · GMAO</title><link rel="stylesheet" href="css/style.css?v=coherent-2"><link rel="stylesheet" href="css/suivi.css?v=coherent-2"><script src="js/theme.js"></script></head>
 <body><header class="barre"><div class="barre-contenu">
 <a class="logo" href="app/profil">GMAO<span>.</span></a><nav class="nav">
+<a href="app/profil">Mon profil</a>
 <a href="demandes.html" class="actif" aria-current="page">Demandes</a>
-<a class="manager-nav" href="app/admin/equipements.html">Équipements</a>
-<a class="manager-nav" href="app/admin/techniciens.html">Techniciens</a>
-<a class="manager-nav" href="app/admin/planning.html">Planning</a>
-<a class="manager-nav" href="app/admin/dashboard.html">Statistiques</a>
-<a class="manager-nav" href="app/admin/optimisation.html">Optimisation</a>
-<a class="manager-nav" href="app/admin/utilisateurs">Utilisateurs</a></nav>
-<form method="post" action="logout"><button class="deconnexion" type="submit">Déconnexion</button></form>
+<a class="manager-nav" hidden href="app/admin/equipements.html">Équipements</a>
+<a class="manager-nav" hidden href="app/admin/techniciens.html">Techniciens</a>
+<a class="manager-nav" hidden href="app/admin/planning.html">Planning</a>
+<a class="manager-nav" hidden href="app/admin/dashboard.html">Statistiques</a>
+<a class="manager-nav" hidden href="app/admin/optimisation.html">Optimisation</a>
+<a class="manager-nav" hidden href="app/admin/utilisateurs">Utilisateurs</a></nav><button class="btn btn-secondaire theme-toggle" type="button" data-theme-toggle>Mode clair</button><form method="post" action="logout"><button class="btn btn-secondaire deconnexion" type="submit">Déconnexion</button></form>
 </div></header>
 <main class="page"><div class="entete-page"><div><div class="surtitre">Gestion de maintenance</div>
 <h1>Demandes</h1><p>Déclaration et suivi des interventions.</p></div></div><p id="message" role="status" class="aide"></p>
