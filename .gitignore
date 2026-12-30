@@ -1,24 +1,33 @@
-# Compiled class file
+# Maven and Java
+target/
+local-tools/
 *.class
-
-# Log file
-*.log
-
-# BlueJ files
-*.ctxt
-
-# Mobile Tools for Java (J2ME)
-.mtj.tmp/
-
-# Package Files #
 *.jar
 *.war
 *.nar
 *.ear
+*.ctxt
+.mtj.tmp/
+
+# IDEs
+.idea/
+*.iml
+.classpath
+.project
+.settings/
+.vscode/
+
+# Logs and archives
+*.log
 *.zip
 *.tar.gz
 *.rar
-
-# virtual machine crash logs, see http://www.java.com/en/download/help/error_hotspot.xml
 hs_err_pid*
 replay_pid*
+
+# Local configuration and OS files
+.env
+cookies.txt
+Thumbs.db
+.DS_Store
+cible
