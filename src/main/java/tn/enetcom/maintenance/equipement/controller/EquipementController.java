@@ -8,7 +8,10 @@ import tn.enetcom.maintenance.equipement.model.Equipement;
 import tn.enetcom.maintenance.equipement.service.EquipementService;
 
 import jakarta.servlet.http.*;
-import java.io.BufferedReader;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParseException;
+import com.google.gson.JsonParser;
 import java.io.IOException;
 import java.util.List;
 import java.util.regex.Matcher;
@@ -39,7 +42,7 @@ public class EquipementController extends HttpServlet {
         } catch (EquipementNotFoundException ex) {
             resp.sendError(404, ex.getMessage());
         } catch (Exception ex) {
-            resp.sendError(500, ex.getMessage());
+            erreurInterne(resp, ex);
         }
     }
 
@@ -55,7 +58,7 @@ public class EquipementController extends HttpServlet {
         } catch (ValidationException ex) {
             resp.sendError(400, ex.getMessage());
         } catch (Exception ex) {
-            resp.sendError(500, ex.getMessage());
+            erreurInterne(resp, ex);
         }
     }
 
@@ -75,7 +78,7 @@ public class EquipementController extends HttpServlet {
         } catch (ValidationException ex) {
             resp.sendError(400, ex.getMessage());
         } catch (Exception ex) {
-            resp.sendError(500, ex.getMessage());
+            erreurInterne(resp, ex);
         }
     }
 
@@ -92,28 +95,30 @@ public class EquipementController extends HttpServlet {
         } catch (EquipementDejaUtiliseException ex) {
             resp.sendError(409, ex.getMessage());
         } catch (Exception ex) {
-            resp.sendError(500, ex.getMessage());
+            erreurInterne(resp, ex);
         }
     }
 
-    private String[] lireCorps(HttpServletRequest req) throws IOException {
-        StringBuilder sb = new StringBuilder();
-        try (BufferedReader br = req.getReader()) {
-            String l;
-            while ((l = br.readLine()) != null) sb.append(l);
+    /** Lit {"designation":"...","lieu":"..."} avec Gson (guillemets, accents et \n gérés). */
+    private String[] lireCorps(HttpServletRequest req) {
+        try {
+            JsonElement e = JsonParser.parseReader(req.getReader());
+            if (!e.isJsonObject()) throw new ValidationException("Objet JSON attendu.");
+            JsonObject o = e.getAsJsonObject();
+            return new String[]{ texte(o, "designation"), texte(o, "lieu") };
+        } catch (IOException | JsonParseException | IllegalStateException ex) {
+            throw new ValidationException("Corps JSON invalide.");
         }
-        String json = sb.toString();
-        return new String[]{ extraire(json, "designation"), extraire(json, "lieu") };
     }
 
-    private String extraire(String json, String cle) {
-        String token = "\"" + cle + "\"";
-        int i = json.indexOf(token);
-        if (i < 0) return null;
-        int c = json.indexOf(':', i);
-        int q1 = json.indexOf('"', c + 1);
-        int q2 = json.indexOf('"', q1 + 1);
-        if (q1 < 0 || q2 < 0) return null;
-        return json.substring(q1 + 1, q2);
+    private static String texte(JsonObject o, String cle) {
+        JsonElement v = o.get(cle);
+        return v == null || v.isJsonNull() ? null : v.getAsString();
+    }
+
+    /** Erreur inattendue : détail dans le journal Tomcat, message neutre pour le client. */
+    private void erreurInterne(HttpServletResponse resp, Exception ex) throws IOException {
+        getServletContext().log("Opération équipement impossible", ex);
+        resp.sendError(500, "Opération indisponible.");
     }
 }

@@ -1,19 +1,38 @@
+param(
+    # 3306 = MySQL 8 (installation standard) ; 3307 = MariaDB de XAMPP si MySQL occupe deja 3306.
+    [int]$DbPort = 0
+)
 $ErrorActionPreference = 'Stop'
 $project = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $tomcat = Join-Path $project 'local-tools\apache-tomcat-10.1.63'
-$maven = 'C:\Users\USER\OneDrive\Documents\apache-maven-3.10.3\bin\mvn.cmd'
+# Maven : variable MAVEN_CMD, sinon mvn du PATH.
+$maven = $env:MAVEN_CMD
+if ([string]::IsNullOrWhiteSpace($maven)) {
+    $mvnCommand = Get-Command mvn -ErrorAction SilentlyContinue
+    if ($mvnCommand) { $maven = $mvnCommand.Source }
+}
 $javaHome = Split-Path (Split-Path (Get-Command java -ErrorAction Stop).Source -Parent) -Parent
 
 if (-not (Test-Path (Join-Path $tomcat 'bin\catalina.bat'))) {
     throw "Portable Tomcat folder not found: $tomcat"
 }
-if (-not (Test-Path $maven)) {
-    throw "Maven not found at $maven. Edit the Maven path in this script."
+if ([string]::IsNullOrWhiteSpace($maven) -or -not (Test-Path $maven)) {
+    throw "Maven introuvable. Ajoutez mvn au PATH ou definissez MAVEN_CMD (chemin complet de mvn.cmd)."
 }
 
 $dbUser = Read-Host 'MySQL user (press Enter for root)'
 if ([string]::IsNullOrWhiteSpace($dbUser)) { $dbUser = 'root' }
 $oldUrl = $env:DB_URL
+# Un DB_URL deja defini est conserve (MySQL ou MariaDB, n'importe quel port).
+if ([string]::IsNullOrWhiteSpace($oldUrl)) {
+    if ($DbPort -le 0) {
+        $answer = Read-Host 'Port MySQL/MariaDB (Enter = 3306, XAMPP MariaDB = 3307)'
+        $DbPort = if ([string]::IsNullOrWhiteSpace($answer)) { 3306 } else { [int]$answer }
+    }
+    $dbUrl = "jdbc:mysql://localhost:$DbPort/gestion_maintenance?useSSL=false&serverTimezone=UTC&characterEncoding=UTF-8"
+} else {
+    $dbUrl = $oldUrl
+}
 $oldUser = $env:DB_USER
 $oldPassword = $env:DB_PASSWORD
 $oldDemoPassword = $env:LOCAL_DEMO_PASSWORD
@@ -24,7 +43,8 @@ $pointer = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secret)
 $demoSecret = Read-Host 'Choose a temporary password for demo accounts (10 characters minimum)' -AsSecureString
 $demoPointer = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($demoSecret)
 try {
-    $env:DB_URL = 'jdbc:mysql://localhost:3306/gestion_maintenance?useSSL=false&serverTimezone=UTC&characterEncoding=UTF-8'
+    $env:DB_URL = $dbUrl
+    Write-Host "Base de donnees : $dbUrl"
     $env:DB_USER = $dbUser
     $env:DB_PASSWORD = [Runtime.InteropServices.Marshal]::PtrToStringBSTR($pointer)
     $env:LOCAL_DEMO_PASSWORD = [Runtime.InteropServices.Marshal]::PtrToStringBSTR($demoPointer)

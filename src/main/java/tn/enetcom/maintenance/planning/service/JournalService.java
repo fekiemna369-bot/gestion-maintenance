@@ -28,7 +28,7 @@ public final class JournalService {
                     Map<String,Object> row=new LinkedHashMap<>();
                     row.put("id",r.getInt("journal_id")); row.put("utilisateurId",r.getInt("utilisateur_id"));
                     row.put("utilisateur",r.getString("prenom")+" "+r.getString("nom"));
-                    row.put("action",r.getString("action")); row.put("demandeId",(Integer)r.getObject("demande_id"));
+                    row.put("action",r.getString("action")); int demandeId=r.getInt("demande_id"); row.put("demandeId",r.wasNull() ? null : demandeId);
                     row.put("details",r.getString("details")); row.put("date",r.getTimestamp("date_action").toLocalDateTime().toString());
                     rows.add(row);
                 }

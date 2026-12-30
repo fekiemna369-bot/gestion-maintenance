@@ -1,5 +1,5 @@
 -- Database schema for equipment maintenance management
--- Target: MySQL 8.0.16+ (for enforced CHECK constraints)
+-- Target: MySQL 8.0.16+ or MariaDB 10.2+ (enforced CHECK constraints, utf8mb4_unicode_ci)
 
 CREATE DATABASE IF NOT EXISTS gestion_maintenance
   CHARACTER SET utf8mb4
